@@ -21,7 +21,7 @@
 
 .encounter-deck-tab [data-application-part="edBrowser"] { display: none; }
 /* Hide the tracker parts and anything other modules add to them while the browser shows. */
-.encounter-deck-tab.ed-browser-mode > :not([data-application-part="edBrowser"]):not(.window-header):not(.window-content):not(#encounter-deck-builder),
+.encounter-deck-tab.ed-browser-mode > :not([data-application-part="edBrowser"]):not(.window-header):not(.window-content):not(.window-resize-handle):not(#encounter-deck-builder),
 .encounter-deck-tab.ed-browser-mode > .window-content > :not([data-application-part="edBrowser"]) { display: none !important; }
 /* The floating pop-out keeps its title bar; its parts sit one level down, in .window-content. */
 .encounter-deck-tab.ed-browser-mode > [data-application-part="edBrowser"],

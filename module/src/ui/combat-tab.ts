@@ -178,6 +178,24 @@ export function createCombatTab(Base: any) {
     #browserFresh = false;
     #actorHook?: number;
     #renderQuery = foundry.utils.debounce(() => this.render({ parts: ["edBrowser"] }), 150);
+
+    /** Foundry pops sidebar tabs out at a fixed size. Let the floating combat tracker be dragged larger or smaller. */
+    _initializeApplicationOptions(options: any) {
+      const opts = super._initializeApplicationOptions(options);
+      if (opts.window.frame) opts.window.resizable = true;
+      return opts;
+    }
+
+    /** Set once the GM drags the pop-out's resize handle. Until then it keeps fitting its contents. */
+    #sized = false;
+
+    /** Foundry sizes the pop-out to fit on every render. Once the GM has sized it, keep their size instead. */
+    _configureRenderOptions(options: any) {
+      super._configureRenderOptions(options);
+      if (!this.#sized || options.isFirstRender || !options.position) return;
+      if (options.position.width === "auto") delete options.position.width;
+      if (options.position.height === "auto") delete options.position.height;
+    }
     #renderTracker = foundry.utils.debounce(() => { if (!this.browserMode) this.render({ parts: ["tracker"] }); }, 50);
 
     /** The GM sees the browser while no combat is viewed, or after asking for it from the tracker. */
@@ -205,6 +223,7 @@ export function createCombatTab(Base: any) {
 
     async _onFirstRender(context: any, options: any) {
       await super._onFirstRender(context, options);
+      this.element.querySelector(".window-resize-handle")?.addEventListener("pointerdown", () => { this.#sized = true; });
       if (!game.user.isGM) return;
       this.#changedHook = Hooks.on(CHANGED_HOOK, () => {
         if (this.browserMode) this.render({ parts: ["edBrowser"] });

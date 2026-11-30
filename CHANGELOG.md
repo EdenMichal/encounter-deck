@@ -2,6 +2,10 @@
 
 What each version of Encounter Deck added, newest first.
 
+## v1.2.0
+
+- **Resizable pop-out tracker:** drag the corner of the floating combat tracker to make it larger or smaller. It keeps your size while the fight goes on.
+
 ## v1.1.0
 
 - **Party Bar:** a small bar of the Active Campaign's Present PCs for the GM. It shows the same PCs on every scene, with or without tokens, and updates when you switch Campaign, change the Party Folder or mark someone absent.
