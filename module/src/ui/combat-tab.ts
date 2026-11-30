@@ -186,15 +186,36 @@ export function createCombatTab(Base: any) {
       return opts;
     }
 
-    /** Set once the GM drags the pop-out's resize handle. Until then it keeps fitting its contents. */
-    #sized = false;
+    /** Set once the pop-out has its first size. From then on only the GM's drag changes it. */
+    #placed = false;
 
-    /** Foundry sizes the pop-out to fit on every render. Once the GM has sized it, keep their size instead. */
-    _configureRenderOptions(options: any) {
-      super._configureRenderOptions(options);
-      if (!this.#sized || options.isFirstRender || !options.position) return;
-      if (options.position.width === "auto") delete options.position.width;
-      if (options.position.height === "auto") delete options.position.height;
+    /**
+     * Foundry fits the pop-out to its contents on re-renders, so it would jump in size when the view or the Campaign
+     * changes. Some of those requests come from the sidebar tab, which hands its own render options to the pop-out,
+     * and Foundry keeps "auto" in the stored position so later updates fit it again too. Once the pop-out is placed,
+     * swap every "auto" for its current size, so only the GM's drag changes it.
+     */
+    setPosition(position?: any) {
+      if (this.isPopout && this.#placed && this.element) {
+        position = { ...position };
+        const current = this.position;
+        const size = { width: this.element.offsetWidth, height: this.element.offsetHeight };
+        for (const dim of ["width", "height"] as const) {
+          const auto = position[dim] === "auto" || (position[dim] === undefined && current[dim] === "auto");
+          if (!auto) continue;
+          if (this.minimized) delete position[dim];
+          else position[dim] = size[dim];
+        }
+      }
+      return super.setPosition(position);
+    }
+
+    /** The first fit places the pop-out. Lock that size in right away, before new contents can change it. */
+    _onPosition(position: any) {
+      super._onPosition(position);
+      if (!this.isPopout || this.#placed) return;
+      this.#placed = true;
+      if (this.position.width === "auto" || this.position.height === "auto") this.setPosition({});
     }
     #renderTracker = foundry.utils.debounce(() => { if (!this.browserMode) this.render({ parts: ["tracker"] }); }, 50);
 
@@ -223,7 +244,6 @@ export function createCombatTab(Base: any) {
 
     async _onFirstRender(context: any, options: any) {
       await super._onFirstRender(context, options);
-      this.element.querySelector(".window-resize-handle")?.addEventListener("pointerdown", () => { this.#sized = true; });
       if (!game.user.isGM) return;
       this.#changedHook = Hooks.on(CHANGED_HOOK, () => {
         if (this.browserMode) this.render({ parts: ["edBrowser"] });
@@ -253,6 +273,7 @@ export function createCombatTab(Base: any) {
 
     _onClose(options: any) {
       super._onClose(options);
+      this.#placed = false;
       if (this.#changedHook !== undefined) Hooks.off(CHANGED_HOOK, this.#changedHook);
       if (this.#actorHook !== undefined) Hooks.off("updateActor", this.#actorHook);
     }

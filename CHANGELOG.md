@@ -2,6 +2,10 @@
 
 What each version of Encounter Deck added, newest first.
 
+## v1.2.1
+
+- **Pop-out tracker keeps its size:** switching Campaign, or between the Encounters list and the tracker, no longer resizes the floating combat tracker. It opens at a size that fits, and after that only dragging its corner changes it.
+
 ## v1.2.0
 
 - **Resizable pop-out tracker:** drag the corner of the floating combat tracker to make it larger or smaller. It keeps your size while the fight goes on.
