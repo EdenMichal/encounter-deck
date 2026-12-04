@@ -1,5 +1,6 @@
 import { CHANGED_HOOK, MODULE_ID } from "./constants";
 import { preventTokenlessDuplicates } from "./combatants";
+import { patchCombatClasses, startDeadMonsters } from "./dead";
 import { registerSettings } from "./settings";
 import { ensureStorage, watchChanges } from "./store";
 import { createCombatTab } from "./ui/combat-tab";
@@ -20,6 +21,8 @@ Hooks.once("init", () => {
   CONFIG.ui.combat = createCombatTab(CONFIG.ui.combat);
   // Every client, players included: their initiative rolls are where the duplicate would come from.
   preventTokenlessDuplicates();
+  // Every client: a monster at 0 HP counts as defeated, and every fight skips the defeated.
+  patchCombatClasses();
 
   // Foundry caches module.json until the world is relaunched; make sure the stylesheet is there either way.
   const css = `modules/${MODULE_ID}/styles/encounter-deck.css`;
@@ -44,6 +47,7 @@ Hooks.once("ready", async () => {
   startBuilder();
   startStatBlocks();
   startFinish();
+  startDeadMonsters();
   startLoot();
   startCompletedFolders();
   fileLooseCompleted().catch((err: unknown) => console.error("Encounter Deck | Couldn't file the Completed Encounters", err));
