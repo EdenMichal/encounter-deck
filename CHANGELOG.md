@@ -2,6 +2,10 @@
 
 What each version of Encounter Deck added, newest first.
 
+## v1.2.2
+
+- **No combat tracker error on turn changes:** a player with the canvas off, or a GM looking at another scene, no longer gets "Cannot use 'in' operator to search for 'turn' in undefined" in the console every time the fight moves on. The error came from Foundry's own tracker, and it also kept other modules from updating the tracker on that turn.
+
 ## v1.2.1
 
 - **Pop-out tracker keeps its size:** switching Campaign, or between the Encounters list and the tracker, no longer resizes the floating combat tracker. It opens at a size that fits, and after that only dragging its corner changes it.

@@ -14,6 +14,7 @@ import {
 } from "../store";
 import { parseHp, summarizeFight } from "../fight";
 import { addHeroToFight, addToFight, combatFlags, importEncounter, isHero } from "../importer";
+import { coreRenderOptions } from "../tracker-render";
 import { browserContext, type BrowserUi } from "./browser-model";
 import { builder, openBuilder } from "./builder";
 import { isMonster, showStatBlock } from "./statblocks";
@@ -279,7 +280,7 @@ export function createCombatTab(Base: any) {
     }
 
     async _onRender(context: any, options: any) {
-      await super._onRender(context, options);
+      await super._onRender(context, coreRenderOptions(options, this.viewed?.id));
       const el: HTMLElement = this.element;
       el.classList.toggle("ed-browser-mode", this.browserMode);
       if (!game.user.isGM) return;
