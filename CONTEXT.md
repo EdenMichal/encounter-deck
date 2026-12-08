@@ -60,6 +60,10 @@ _Avoid_: Follow turn, auto-open
 The running fight across the top of the screen for the whole table: one card per combatant in initiative order, the current one larger. Players see monsters' Bloodied state, never their numbers.
 _Avoid_: Dock, initiative bar, combat strip
 
+**Dead**:
+A monster at 0 HP, meaning an NPC no player owns. Foundry counts it as defeated, so Next Turn skips it in every fight, whatever the tracker's "Skip Defeated" setting says. It stays in the tracker and on the Carousel. Healing it above 0 brings it back as a new creature with a fresh initiative roll. A Hero at 0 HP is dying, not Dead, and keeps its turns.
+_Avoid_: Killed, removed. Defeated is Foundry's flag, which a Dead monster also carries.
+
 **Hero**:
 A player character, or anything a player owns. Heroes get the gold trim on the Carousel and players see their numbers.
 _Avoid_: PC (fine in prose, but a companion is a Hero too), ally, party member

@@ -387,6 +387,8 @@
 .encounter-deck-tab .combatant:has(> .ed-stats) > .token-initiative { align-self: center; height: 32px; }
 .encounter-deck-tab .combatant:has(> .ed-stats) > .token-initiative > button { height: 32px; }
 .encounter-deck-tab .combatant .ed-ac i { font-size: 10px; }
+/* Dead monsters stay in the tracker so the GM can heal one back. Monk's Combat Details "Hide Defeated" would remove them. */
+.encounter-deck-tab.hide-defeated li.combatant.combatant.defeated { display: revert-layer; }
 /* Visibility, defeated and ping sit close together so the row reads as one line of controls. */
 .encounter-deck-tab .combatant .combatant-controls { gap: 0; }
 .encounter-deck-tab .combatant .combatant-controls > .combatant-control { flex: 0 0 18px; width: 18px; padding: 0; }

@@ -35,6 +35,7 @@ From a real campaign, so you can see what it looks like at the table.
 - **Import.** Press ▶ on an encounter. Its monsters get numbered tokens in the margin right beside the map, and they join the combat with the PCs who are present. Import another encounter mid-fight for reinforcements.
 - **Add on the fly.** Drop a monster, a PC or a whole encounter onto the tracker during a fight. New monsters roll initiative straight away and slot into the turn order.
 - **The tracker.** AC and HP on every row. Type `-7` for damage or `+5` for healing. A row at the top shows the fight's encounter and the XP it's worth.
+- **Dead monsters.** A monster at 0 HP is dead. Next Turn skips it, but it stays in the tracker and on the Carousel, dimmed. Heal it above 0 to reuse it as another of the same creature. It rolls fresh initiative. PCs at 0 HP keep their turns for death saves.
 - **Stat Blocks.** A monster's sheet opens in one fixed spot beside the sidebar. When the turn passes to a monster, its sheet comes up.
 - **Legendary monsters.** Gold pips show legendary actions and resistances left. Hover them to open a small menu. One click there uses a legendary action, and it shows which recharge abilities are ready.
 
