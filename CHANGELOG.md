@@ -2,6 +2,15 @@
 
 What each version of Encounter Deck added, newest first.
 
+## v1.3.0
+
+- **Allies:** NPCs who fight beside the party get their own Allies section in the Builder, under the enemies. It works like the enemies list: drag monsters or NPCs in, use + and − for counts, swap a missing one, and drop in another Encounter to add its allies too.
+  - Click the Enemies or Allies header to pick where + on a search result adds. The handshake and fist buttons on a row move it to the other side.
+  - **Difficulty:** each ally counts as one more party member whose level is its CR, from 1 to 20, so allies raise the Low, Moderate and High budgets. The 2024 DMG has no rule for allies, so this is a house rule. Allies add nothing when no PCs are present.
+  - **In the fight:** Import brings allies in on Friendly tokens in the Margin, and they roll initiative and open their Stat Block like monsters. They don't earn XP, and they don't add to the XP the party gets at Finish.
+  - **On the Carousel:** allies have a blue edge and a handshake tag. Players see them the way they see monsters: Bloodied, never their numbers. An NPC a player owns is still a Hero.
+  - The encounter browser shows each Encounter's allies and rates its difficulty with them.
+
 ## v1.2.2
 
 - **No combat tracker error on turn changes:** a player with the canvas off, or a GM looking at another scene, no longer gets "Cannot use 'in' operator to search for 'turn' in undefined" in the console every time the fight moves on. The error came from Foundry's own tracker, and it also kept other modules from updating the tracker on that turn.

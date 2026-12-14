@@ -2,7 +2,10 @@
  * Creature Entries: an Encounter's lines ("Goblin ×4"). Stored as dnd5e's system.members (uuid + quantity)
  * plus our saved copy of each monster in flags (ADR 0003). Pure, so it can be tested without Foundry.
  */
-import type { EntryCache } from "./constants";
+import type { AllyCache, EntryCache } from "./constants";
+
+/** Which section of an Encounter a Creature Entry is in: the monsters the party fights, or the NPCs fighting beside them. */
+export type Side = "enemies" | "allies";
 
 export interface CreatureEntry extends EntryCache {
   count: number;
@@ -26,6 +29,16 @@ export function readEntries(members: Member[] = [], cache: EntryCache[] = [], lo
       : saved ?? unknown;
     return { ...base, uuid: m.uuid, count: Math.max(0, m.quantity?.value ?? 1), missing: !live };
   });
+}
+
+/** Read an Encounter's Allies, which keep their counts in our flags rather than in dnd5e's members. */
+export function readAllies(allies: AllyCache[] = [], lookup: Lookup): CreatureEntry[] {
+  return readEntries(allies.map(a => ({ uuid: a.uuid, quantity: { value: a.count ?? 1 } })), allies, lookup);
+}
+
+/** What to write back for the Allies. */
+export function toAllySource(entries: CreatureEntry[]): AllyCache[] {
+  return entries.map(({ uuid, name, img, cr, xp, count }) => ({ uuid, name, img, cr, xp, count }));
 }
 
 export function addEntry(entries: CreatureEntry[], monster: EntryCache, count = 1): CreatureEntry[] {
@@ -65,6 +78,16 @@ export function swapEntry(entries: CreatureEntry[], uuid: string, monster: Entry
   if (rest.some(e => e.uuid === monster.uuid)) return addEntry(rest, monster, old.count);
   rest.splice(index, 0, { ...monster, count: old.count, missing: false });
   return rest;
+}
+
+/**
+ * Move a row to the other side, keeping its count. If that side already has the creature, the counts add up. A
+ * missing row stays marked missing.
+ */
+export function moveEntry(from: CreatureEntry[], to: CreatureEntry[], uuid: string): { from: CreatureEntry[]; to: CreatureEntry[] } {
+  const row = from.find(e => e.uuid === uuid);
+  if (!row) return { from, to };
+  return { from: removeEntry(from, uuid), to: mergeEntries(to, [row]) };
 }
 
 export function totalXp(entries: CreatureEntry[]): number {

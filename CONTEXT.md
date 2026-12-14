@@ -44,6 +44,10 @@ _Avoid_: Fight, combat (in Foundry, "combat" means the combat tracker)
 One line in an Encounter: a reference to an actor plus how many of it appear ("Goblin ×4").
 _Avoid_: Token, combatant, monster
 
+**Ally**:
+An NPC fighting on the party's side, kept in the Builder's Allies section below the enemies. Each Ally raises the difficulty budget as one more character whose level is its CR, from 1 to 20. The 2024 DMG has no rule for this, so it is a house rule. Import brings Allies in on Friendly tokens. They earn no XP, and Finish doesn't count their XP. Players see them like monsters, with the ally colour on the Carousel.
+_Avoid_: Friendly, helper, companion (a companion a player owns is a Hero)
+
 **Import**:
 Bringing an Encounter's creatures into the world for a fight: their actors go into a hidden folder, their tokens go into the scene's margin, and they (plus the present PCs) join the combat tracker. It can be repeated during a fight for reinforcements, and it is undone at Finish. A single monster dropped on the tracker mid-fight is imported the same way and added to the fight's Encounter.
 _Avoid_: Deploy, spawn, stage
@@ -62,7 +66,7 @@ _Avoid_: Dock, initiative bar, combat strip
 
 **Hero**:
 A player character, or anything a player owns. Heroes get the gold trim on the Carousel and players see their numbers.
-_Avoid_: PC (fine in prose, but a companion is a Hero too), ally, party member
+_Avoid_: PC (fine in prose, but a companion is a Hero too), party member. An NPC on the party's side that no player owns is an Ally, not a Hero.
 
 **Legendary Menu**:
 The small GM-only window that opens when you hover a legendary monster's pips on the Carousel: its legendary actions as buttons, its legendary resistances left, and its recharge abilities, ready or spent. It replaced the Legendary Prompt (a strip under the Carousel after each turn) in v0.9.

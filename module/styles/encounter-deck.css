@@ -13,6 +13,7 @@
   --ed-builder-width: 640px;
   --ed-handle-width: 26px;
   --ed-gold: #d8b45a;
+  --ed-ally: #4fa3c7;
 }
 
 /* -------------------------------------------- */
@@ -317,10 +318,43 @@
 .ed-meter-party { margin: 0; font-size: 11px; color: var(--ed-muted); }
 
 .ed-entries-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+/* Enemies above Allies, scrolling together under the meter. */
+.ed-sides { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.ed-side { flex: none; display: flex; flex-direction: column; gap: 2px; border: 1px dashed transparent; border-radius: var(--ed-radius); }
+/* The Enemies fill the free space, so the Allies sit at the bottom and a drop anywhere above them adds an enemy. */
+.ed-side-enemies { flex: 1 0 auto; }
+.ed-side-enemies > .ed-entries { flex: 1; }
+.ed-side-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  color: var(--ed-muted);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--ed-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.ed-side-head:hover { color: var(--color-text-primary, #fff); }
+.ed-side-head i { width: 14px; text-align: center; }
+.ed-side-count { margin-left: auto; font-weight: normal; }
+.ed-side.target .ed-side-head { color: var(--ed-accent); border-bottom-color: var(--ed-accent); }
+.ed-side-allies.target .ed-side-head { color: var(--ed-ally); border-bottom-color: var(--ed-ally); }
+.ed-side-allies .ed-entry { border-left: 2px solid var(--ed-ally); }
+.ed-builder button.ed-add-ally { color: var(--ed-ally); }
+.ed-entry-move { opacity: 0.5; }
+.ed-entry-move:hover { opacity: 1; }
+.ed-ally-icon { color: var(--ed-ally); font-size: 10px; }
 .ed-entries {
-  flex: 1;
-  min-height: 60px;
-  overflow-y: auto;
+  min-height: 40px;
   list-style: none;
   margin: 0;
   padding: 2px;
@@ -618,6 +652,20 @@ body.hide-ui.ed-table-carousel #combat-popout { display: none !important; }
 .ed-car-trim { position: relative; z-index: 1; width: var(--ed-card-w); margin-top: -7px; overflow: hidden; display: flex; justify-content: center; pointer-events: none; }
 .ed-car-item.current .ed-car-trim { width: calc(var(--ed-card-w) * 1.2); }
 .ed-car-trim img { flex: none; width: 175%; max-width: none; border: none; }
+/* An Ally: a monster on the party's side, edged and tagged in the ally colour so the table can tell it from a foe. */
+.ed-car-item.ally .ed-car-card { border: 2px solid var(--ed-ally); border-top-width: 0; }
+.ed-car-ally {
+  position: relative;
+  z-index: 1;
+  margin-top: -2px;
+  padding: 1px 8px;
+  font-size: 11px;
+  line-height: 14px;
+  color: #fff;
+  background: var(--ed-ally);
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
 .ed-car-hp { margin-top: 1px; font-size: 12px; font-weight: 600; text-shadow: 0 0 3px #000, 0 0 2px #000; }
 
 /* Sources dialog: only compendiums with monsters, grouped by where they come from. */

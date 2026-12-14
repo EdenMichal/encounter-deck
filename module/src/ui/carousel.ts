@@ -75,6 +75,7 @@ function inputOf(c: any): CombatantInput {
     img: c.img || c.token?.texture?.src || c.actor?.img || CONST.DEFAULT_TOKEN,
     initiative: Number.isFinite(c.initiative) ? c.initiative : null,
     hero: !!c.hasPlayerOwner || c.actor?.type === "character",
+    ally: c.token?.disposition === CONST.TOKEN_DISPOSITIONS.FRIENDLY,
     hidden: !!c.hidden,
     defeated: !!c.isDefeated,
     hp: hp && Number.isFinite(hp.max) ? { value: Number(hp.value) || 0, max: Number(hp.max) } : null,

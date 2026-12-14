@@ -1,12 +1,12 @@
 /**
  * The Builder: a collapsible drawer docked on the side of the Combat tab. It searches the Sources, adds monsters
- * with + or drag, edits Creature Entries and shows a live 2024 difficulty meter for the Active Campaign's
- * present PCs. Every edit saves straight to the Encounter in the compendium.
+ * with + or drag, edits Creature Entries in two sections (Enemies and Allies) and shows a live 2024 difficulty meter
+ * for the Active Campaign's present PCs plus the Allies. Every edit saves straight to the Encounter in the compendium.
  */
 import { CHANGED_HOOK, ENCOUNTER_DRAG_MIME, ENCOUNTER_DRAG_TYPE, MODULE_ID, STATUSES, STATUS_LABELS, T, type EncounterFlags, type Status } from "../constants";
 import { activeCampaign, advancementOf } from "../campaigns";
 import { meter } from "../difficulty";
-import { addEntry, changeCount, mergeEntries, readEntries, removeEntry, swapEntry, toSource, totalCount, totalXp, type CreatureEntry } from "../entries";
+import { addEntry, changeCount, mergeEntries, moveEntry, readAllies, readEntries, removeEntry, swapEntry, toAllySource, toSource, totalCount, totalXp, type CreatureEntry, type Side } from "../entries";
 import { CR_STEPS, EMPTY_FILTER, filterMonsters, formatCr, type Monster, type MonsterFilter } from "../monsters";
 import { setSetting, setting } from "../settings";
 import { sourceOptions } from "../source-list";
@@ -25,6 +25,11 @@ type Handler = (this: any, event: Event, target: HTMLElement) => unknown;
 const act = (fn: (app: Builder, target: HTMLElement, event: Event) => unknown): Handler =>
   function (this: any, event, target) { return fn(this, target, event); };
 const uuidOf = (t: HTMLElement) => t.closest<HTMLElement>("[data-uuid]")!.dataset.uuid!;
+const sideOf = (t: HTMLElement): Side => (t.closest<HTMLElement>("[data-side]")?.dataset.side === "allies" ? "allies" : "enemies");
+const other = (side: Side): Side => (side === "allies" ? "enemies" : "allies");
+/** The row waiting for a replacement monster, and which section it's in. */
+interface SwapTarget { side: Side; uuid: string }
+const isSwapTarget = (s: SwapTarget | null, t: HTMLElement) => !!s && s.uuid === uuidOf(t) && s.side === sideOf(t);
 
 let instance: Builder | null = null;
 export const builder = () => instance;
@@ -77,10 +82,15 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       edCollapse: act(app => app.setCollapsed(!app.collapsed)),
       edAdd: act((app, t) => app.addMonster(uuidOf(t))),
-      edInc: act((app, t) => app.editEntries(e => changeCount(e, uuidOf(t), 1))),
-      edDec: act((app, t) => app.editEntries(e => changeCount(e, uuidOf(t), -1))),
-      edRemove: act((app, t) => { if (app.swapTarget === uuidOf(t)) app.swapTarget = null; return app.editEntries(e => removeEntry(e, uuidOf(t))); }),
-      edSwap: act((app, t) => { const u = uuidOf(t); app.swapTarget = app.swapTarget === u ? null : u; app.render({ parts: ["entries", "results"] }); }),
+      edInc: act((app, t) => app.editEntries(e => changeCount(e, uuidOf(t), 1), sideOf(t))),
+      edDec: act((app, t) => app.editEntries(e => changeCount(e, uuidOf(t), -1), sideOf(t))),
+      edRemove: act((app, t) => { if (isSwapTarget(app.swapTarget, t)) app.swapTarget = null; return app.editEntries(e => removeEntry(e, uuidOf(t)), sideOf(t)); }),
+      edSwap: act((app, t) => {
+        app.swapTarget = isSwapTarget(app.swapTarget, t) ? null : { side: sideOf(t), uuid: uuidOf(t) };
+        app.render({ parts: ["entries", "results"] });
+      }),
+      edMoveSide: act((app, t) => app.moveSide(sideOf(t), uuidOf(t))),
+      edTarget: act((app, t) => app.setTarget(sideOf(t))),
       edSheet: act((_app, t) => fromUuid(uuidOf(t)).then((a: any) => a?.sheet.render({ force: true }))),
       edSources: act(() => openSourcesDialog()),
       edClearFilters: act(app => { app.filter = { ...EMPTY_FILTER }; app.render({ parts: ["search", "results"] }); }),
@@ -99,14 +109,17 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     results: { template: T("builder-results"), scrollable: [".ed-results"] },
     head: { template: T("builder-head") },
     details: { template: T("builder-details"), scrollable: [""] },
-    entries: { template: T("builder-entries"), scrollable: [".ed-entries"] },
+    entries: { template: T("builder-entries"), scrollable: [".ed-sides"] },
   };
 
   encounterId: string | null = null;
   doc: any = null;
   entries: CreatureEntry[] = [];
+  allies: CreatureEntry[] = [];
+  /** The section + on a search result adds to. The GM picks it by clicking a section's header. */
+  target: Side = "enemies";
   filter: MonsterFilter = { ...EMPTY_FILTER };
-  swapTarget: string | null = null;
+  swapTarget: SwapTarget | null = null;
   collapsed = !!setting("builderCollapsed");
   #changedHook?: number;
   /** Saves still in flight. Until they land, our local entries are newer than the document. */
@@ -199,6 +212,7 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     this.encounterId = id;
     this.doc = doc;
     this.swapTarget = null;
+    this.target = "enemies";
     this.readDoc();
     if (ui.sidebar?.tabGroups?.primary !== "combat") ui.sidebar?.changeTab("combat", "primary");
     if (!ui.sidebar?.expanded) ui.sidebar?.expand();
@@ -211,6 +225,7 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     this.encounterId = null;
     this.doc = null;
     this.entries = [];
+    this.allies = [];
     this.swapTarget = null;
     this.render({ parts: ["head", "details", "entries", "results"] });
     ui.combat?.render({ parts: ["edBrowser"] });
@@ -219,14 +234,37 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
   readDoc(): void {
     const flags = encounterFlags(this.doc);
     this.entries = readEntries(this.doc._source.system?.members ?? [], flags.entries, lookupMonster);
+    this.allies = readAllies(flags.allies, lookupMonster);
   }
 
-  async editEntries(fn: (entries: CreatureEntry[]) => CreatureEntry[]): Promise<void> {
+  /** Edit one section's rows: the Enemies (dnd5e's members) or the Allies. */
+  async editEntries(fn: (entries: CreatureEntry[]) => CreatureEntry[], side: Side = "enemies"): Promise<void> {
+    return this.editSides(sides => ({ ...sides, [side]: fn(sides[side]) }));
+  }
+
+  /** Edit both sections at once and save them in one update. */
+  async editSides(fn: (sides: Record<Side, CreatureEntry[]>) => Record<Side, CreatureEntry[]>): Promise<void> {
     if (!this.doc) return;
-    this.entries = fn(this.entries);
+    const next = fn({ enemies: this.entries, allies: this.allies });
+    this.entries = next.enemies;
+    this.allies = next.allies;
     this.render({ parts: ["entries"] });
     const { members, cache } = toSource(this.entries);
-    await this.#save({ "system.members": members, [`flags.${MODULE_ID}.entries`]: cache });
+    await this.#save({ "system.members": members, [`flags.${MODULE_ID}.entries`]: cache, [`flags.${MODULE_ID}.allies`]: toAllySource(this.allies) });
+  }
+
+  /** A row's move button: an enemy becomes an Ally, or an Ally an enemy. */
+  async moveSide(side: Side, uuid: string): Promise<void> {
+    if (this.swapTarget?.uuid === uuid && this.swapTarget.side === side) this.swapTarget = null;
+    return this.editSides(sides => {
+      const { from, to } = moveEntry(sides[side], sides[other(side)], uuid);
+      return { ...sides, [side]: from, [other(side)]: to };
+    });
+  }
+
+  setTarget(side: Side): void {
+    this.target = side;
+    this.render({ parts: ["entries", "results"] });
   }
 
   async saveFlags(changes: Partial<EncounterFlags>, rerender = false): Promise<void> {
@@ -247,8 +285,11 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     return cachedMonsters()?.find(m => m.uuid === uuid) ?? null;
   }
 
-  /** + on a result: add it, or swap it in when a missing row is waiting for a replacement. */
-  async addMonster(uuid: string, cache?: Monster | null): Promise<void> {
+  /**
+   * + on a result: add it to the target section (or `side`), or swap it in when a missing row is waiting for a
+   * replacement.
+   */
+  async addMonster(uuid: string, cache?: Monster | null, side: Side = this.target): Promise<void> {
     if (!this.doc) return void ui.notifications.warn("Open or create an Encounter first.");
     const monster = cache ?? this.monsterByUuid(uuid) ?? (await this.monsterFromDocument(uuid));
     if (!monster) return;
@@ -257,9 +298,9 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
       const target = this.swapTarget;
       this.swapTarget = null;
       this.render({ parts: ["results"] });
-      return this.editEntries(e => swapEntry(e, target, entry));
+      return this.editEntries(e => swapEntry(e, target.uuid, entry), target.side);
     }
-    return this.editEntries(e => addEntry(e, entry));
+    return this.editEntries(e => addEntry(e, entry), side);
   }
 
   async monsterFromDocument(uuid: string): Promise<Monster | null> {
@@ -340,6 +381,8 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       loading: false,
       canAdd: !!this.doc,
+      addTo: this.target === "allies" ? "Allies" : "Enemies",
+      toAllies: this.target === "allies" && !this.swapTarget,
       swapping: !!this.swapTarget,
       total: fmt(found.length),
       limited: found.length > RESULT_LIMIT,
@@ -377,15 +420,21 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
   entriesContext() {
     if (!this.doc) return { open: false };
     const campaign = activeCampaign();
-    const party = partyContext(campaign);
+    const party = partyContext(campaign, this.allies);
     const xp = totalXp(this.entries);
     const m = meter(xp, party.budget);
+    const rows = (side: Side, list: CreatureEntry[]) => list.map(e => ({
+      ...e, crLabel: formatCr(e.cr), xpLabel: fmt(e.xp * e.count),
+      swapTarget: this.swapTarget?.side === side && this.swapTarget.uuid === e.uuid,
+    }));
+    const allyCount = totalCount(this.allies);
     return {
       open: true,
-      swapping: this.swapTarget,
-      entries: this.entries.map(e => ({
-        ...e, crLabel: formatCr(e.cr), xpLabel: fmt(e.xp * e.count), swapTarget: this.swapTarget === e.uuid,
-      })),
+      swapping: !!this.swapTarget,
+      target: this.target,
+      entries: rows("enemies", this.entries),
+      allies: rows("allies", this.allies),
+      allyCount,
       count: totalCount(this.entries),
       meter: { ...m, xpLabel: fmt(m.xp), low: fmt(m.budget.low), moderate: fmt(m.budget.moderate), high: fmt(m.budget.high) },
       party: { ...party, campaign: campaign?.name ?? null, advancement: campaign && advancementOf(campaign) === "milestone" ? "Milestone" : "XP" },
@@ -420,12 +469,12 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.#pending) return;
     const doc = await getEncounter(this.encounterId);
     const nameChanged = doc?.name !== this.doc?.name;
-    const prevFlags = JSON.stringify({ ...this.flags, entries: undefined });
+    const prevFlags = JSON.stringify({ ...this.flags, entries: undefined, allies: undefined });
     this.doc = doc;
     this.readDoc();
     const parts = ["entries", "handle"];
     // Text fields save on change; only re-render them when something else edited them, so focus isn't lost.
-    if (nameChanged || prevFlags !== JSON.stringify({ ...this.flags, entries: undefined })) {
+    if (nameChanged || prevFlags !== JSON.stringify({ ...this.flags, entries: undefined, allies: undefined })) {
       for (const part of ["head", "details"]) {
         if (!this.element.querySelector(`[data-application-part='${part}']`)?.contains(document.activeElement)) parts.push(part);
       }
@@ -502,10 +551,11 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
       const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(e);
       if (zone.dataset.zone === "link") return this.dropLink(data);
       if (data?.type !== "Actor" || !data.uuid) return;
-      // Dropped on a row: swap that row's monster.
+      // Into the section it was dropped on; dropped on a row, it swaps that row's monster.
+      const side = sideOf(zone);
       const row = (e.target as HTMLElement).closest<HTMLElement>(".ed-entry");
-      if (row) this.swapTarget = row.dataset.uuid!;
-      return this.addMonster(data.uuid);
+      if (row) this.swapTarget = { side, uuid: row.dataset.uuid! };
+      return this.addMonster(data.uuid, null, side);
     });
   }
 
@@ -531,11 +581,16 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     }).catch(() => null);
     if (choice === "open") return this.openEncounter(id);
     if (choice !== "add") return;
-    const incoming = readEntries(dropped._source.system?.members ?? [], encounterFlags(dropped).entries, lookupMonster);
+    const droppedFlags = encounterFlags(dropped);
+    const incoming = readEntries(dropped._source.system?.members ?? [], droppedFlags.entries, lookupMonster);
+    const incomingAllies = readAllies(droppedFlags.allies, lookupMonster);
     const count = totalCount(incoming);
-    if (!count) return void ui.notifications.info(`"${dropped.name}" has no creatures to add.`);
-    await this.editEntries(e => mergeEntries(e, incoming));
-    ui.notifications.info(`Added ${count} creature${count === 1 ? "" : "s"} from "${dropped.name}".`);
+    const allyCount = totalCount(incomingAllies);
+    if (!count && !allyCount) return void ui.notifications.info(`"${dropped.name}" has no creatures to add.`);
+    // Enemies join the Enemies and Allies the Allies.
+    await this.editSides(({ enemies, allies }) => ({ enemies: mergeEntries(enemies, incoming), allies: mergeEntries(allies, incomingAllies) }));
+    const what = [count ? `${count} creature${count === 1 ? "" : "s"}` : "", allyCount ? `${allyCount} ${allyCount === 1 ? "ally" : "allies"}` : ""];
+    ui.notifications.info(`Added ${what.filter(Boolean).join(" and ")} from "${dropped.name}".`);
   }
 
   async dropLink(data: any): Promise<void> {

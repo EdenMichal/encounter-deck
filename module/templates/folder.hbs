@@ -28,7 +28,7 @@
         {{/if}}
       </div>
       <div class="ed-row-meta" {{#if summary}}data-tooltip="{{summary}}"{{/if}}>
-        <span>{{count}} {{#if (eq count 1)}}creature{{else}}creatures{{/if}} · {{xp}} XP</span>
+        <span>{{count}} {{#if (eq count 1)}}creature{{else}}creatures{{/if}}{{#if allyCount}} · <i class="fa-solid fa-handshake ed-ally-icon" inert></i> {{allyCount}} {{#if (eq allyCount 1)}}ally{{else}}allies{{/if}}{{/if}} · {{xp}} XP</span>
         <span class="ed-band ed-band-{{band}}">{{bandLabel}}</span>
       </div>
       {{#if tags.length}}<div class="ed-tags">{{#each tags}}<span class="ed-tag">{{this}}</span>{{/each}}</div>{{/if}}
