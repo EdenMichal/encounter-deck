@@ -1,11 +1,12 @@
 /**
  * Import (ADR 0002): bring an Encounter's creatures into the world for a fight. Compendium monsters are copied
  * into a hidden Actors folder, their tokens go into the Margin of the scene being viewed, and they plus the present
- * PCs join the combat tracker. It can be repeated mid-fight for reinforcements; Finish undoes it.
+ * PCs join the combat tracker. Allies come the same way on Friendly tokens, and earn no XP. It can be repeated
+ * mid-fight for reinforcements; Finish undoes it.
  */
 import { MODULE_ID } from "./constants";
 import { activeCampaign, partyOf, togglePresent } from "./campaigns";
-import { addEntry, readEntries, toSource, totalXp } from "./entries";
+import { addEntry, readAllies, readEntries, toSource, totalXp } from "./entries";
 import { hasMargin, mainEncounterOf, marginSlots, rollNow, tokenNames, type FightRecord, type Footprint } from "./fight";
 import { lairDelta } from "./legendary";
 import { createQueue, sharedInFlight } from "./serial";
@@ -74,8 +75,8 @@ async function combatFor(scene: any): Promise<any> {
 const areaOf = (scene: any) =>
   ({ width: scene.dimensions.width, height: scene.dimensions.height, size: scene.dimensions.size, sceneRect: scene.dimensions.sceneRect });
 
-/** One Creature Entry about to be placed: its UUID, how many, and the world actor its tokens come from. */
-interface Placement { uuid: string; count: number; actor: any }
+/** One Creature Entry about to be placed: its UUID, how many, the world actor its tokens come from, and if it's an Ally. */
+interface Placement { uuid: string; count: number; actor: any; ally?: boolean }
 
 /** Free spots in the scene's Margin for every token of these creatures, or null when they don't fit. */
 function slotsFor(scene: any, list: Placement[]): { x: number; y: number }[] | null {
@@ -96,7 +97,7 @@ async function placeTokens(scene: any, combat: any, list: Placement[], slots: { 
   const lair = (actor: any) => lairDelta(!!actor.system?.resources?.lair?.value, inLair);
   const tokenData: object[] = [];
   let slot = 0;
-  for (const { uuid, count, actor } of list) {
+  for (const { uuid, count, actor, ally } of list) {
     const already = counts.get(uuid) ?? 0;
     const names = tokenNames(actor.prototypeToken.name || actor.name, already, count);
     counts.set(uuid, already + count);
@@ -104,7 +105,9 @@ async function placeTokens(scene: any, combat: any, list: Placement[], slots: { 
       const { x, y } = slots[slot++];
       const token = await actor.getTokenDocument({
         x, y, name, actorLink: false, appendNumber: false, prependAdjective: false, hidden: false,
-        flags: { [MODULE_ID]: { combat: combat.id, source: uuid } },
+        // An Ally fights on the party's side, whatever its prototype token says.
+        ...(ally ? { disposition: CONST.TOKEN_DISPOSITIONS.FRIENDLY } : {}),
+        flags: { [MODULE_ID]: { combat: combat.id, source: uuid, ...(ally ? { ally: true } : {}) } },
         // Unlinked, so the lair goes on this token's own copy and never on a world actor.
         ...(lair(actor) ? { delta: lair(actor) } : {}),
       }, { parent: scene });
@@ -137,15 +140,19 @@ async function importNow(id: string): Promise<boolean> {
   if (fromLibrary && !campaign) return warn("Create a Campaign first: a Master Copy is copied into the Active Campaign before it's imported.");
 
   const flags = encounterFlags(encounter);
-  const entries = readEntries(encounter._source.system?.members ?? [], flags.entries, lookupMonster);
+  // Enemies first, then the Allies; only the enemies' XP counts.
+  const entries = [
+    ...readEntries(encounter._source.system?.members ?? [], flags.entries, lookupMonster).map(e => ({ ...e, ally: false })),
+    ...readAllies(flags.allies, lookupMonster).map(e => ({ ...e, ally: true })),
+  ];
   const live = entries.filter(e => !e.missing && e.count > 0);
   const skipped = entries.filter(e => e.missing).map(e => e.name);
   if (!live.length) return warn(`"${encounter.name}" has no creatures to import.`);
 
   // Resolve every actor before touching the scene, so a failure leaves nothing half-placed.
   const actors = await Promise.all(live.map(e => worldActorFor(e.uuid)));
-  const usable: Placement[] = live.map((e, i) => ({ uuid: e.uuid, count: e.count, actor: actors[i] })).filter(x => x.actor);
-  const found = live.filter((_, i) => actors[i]);
+  const usable: Placement[] = live.map((e, i) => ({ uuid: e.uuid, count: e.count, actor: actors[i], ally: e.ally })).filter(x => x.actor);
+  const found = live.filter((e, i) => actors[i] && !e.ally);
   skipped.push(...live.filter((_, i) => !actors[i]).map(e => e.name));
   if (!usable.length) return warn(`Couldn't bring in any creature of "${encounter.name}": ${skipped.join(", ")}.`);
 
@@ -176,7 +183,10 @@ async function importNow(id: string): Promise<boolean> {
   await combat.update({ [`flags.${MODULE_ID}`]: { imports: [...state.imports, record], counts } });
 
   const again = state.imports.length ? " as reinforcements" : "";
-  ui.notifications.info(`Imported "${encounter.name}"${again}: ${tokens.length} creature${tokens.length === 1 ? "" : "s"}.`);
+  const allies = usable.filter(p => p.ally).reduce((n, p) => n + p.count, 0);
+  const foes = tokens.length - allies;
+  const what = [foes ? `${foes} creature${foes === 1 ? "" : "s"}` : "", allies ? `${allies} ${allies === 1 ? "ally" : "allies"}` : ""];
+  ui.notifications.info(`Imported "${encounter.name}"${again}: ${what.filter(Boolean).join(" and ")}.`);
   if (skipped.length) ui.notifications.warn(`Skipped missing creatures: ${skipped.join(", ")}.`);
   return true;
 }

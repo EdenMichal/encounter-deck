@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addEntry, changeCount, mergeEntries, readEntries, removeEntry, swapEntry, toSource, totalXp } from "../src/entries";
+import { addEntry, changeCount, mergeEntries, moveEntry, readAllies, readEntries, removeEntry, swapEntry, toAllySource, toSource, totalXp } from "../src/entries";
 
 const goblin = { uuid: "Compendium.a.Actor.g", name: "Goblin", img: "g", cr: 0.25, xp: 50 };
 const ogre = { uuid: "Compendium.a.Actor.o", name: "Ogre", img: "o", cr: 2, xp: 450 };
@@ -45,5 +45,31 @@ describe("editing", () => {
     const { members, cache } = toSource([{ ...goblin, count: 3, missing: false }]);
     expect(members).toEqual([{ uuid: goblin.uuid, quantity: { value: 3 } }]);
     expect(cache).toEqual([goblin]);
+  });
+});
+
+describe("allies", () => {
+  it("read their counts from our own flags and round-trip", () => {
+    const gone = { uuid: "Compendium.gone.Actor.k", name: "Knight", img: "", cr: 3, xp: 700, count: 1 };
+    const allies = readAllies([{ ...ogre, count: 2 }, gone], lookup);
+    expect(allies.map(a => [a.name, a.count, a.missing])).toEqual([["Ogre", 2, false], ["Knight", 1, true]]);
+    expect(toAllySource(allies)).toEqual([{ ...ogre, count: 2 }, gone]);
+    expect(readAllies(undefined, lookup)).toEqual([]);
+  });
+
+  it("move between sides, keeping the count and merging", () => {
+    const enemies = [{ ...goblin, count: 3, missing: false }, { ...ogre, count: 1, missing: false }];
+    const allies = [{ ...ogre, count: 2, missing: false }];
+    const moved = moveEntry(enemies, allies, ogre.uuid);
+    expect(moved.from.map(e => e.name)).toEqual(["Goblin"]);
+    expect(moved.to.map(e => [e.name, e.count])).toEqual([["Ogre", 3]]);
+    const back = moveEntry(moved.from, moved.to, goblin.uuid);
+    expect(back.to.map(e => [e.name, e.count])).toEqual([["Ogre", 3], ["Goblin", 3]]);
+    expect(moveEntry(enemies, allies, "nope")).toEqual({ from: enemies, to: allies });
+  });
+
+  it("keep a missing row marked missing when it moves", () => {
+    const gone = { uuid: "Compendium.gone.Actor.k", name: "Knight", img: "", cr: 3, xp: 700, count: 1, missing: true };
+    expect(moveEntry([gone], [], gone.uuid).to[0].missing).toBe(true);
   });
 });

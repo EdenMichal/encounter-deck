@@ -22,6 +22,25 @@ export function partyBudget(levels: number[], table: number[][]): Budget {
   }, { low: 0, moderate: 0, high: 0 });
 }
 
+/**
+ * House rule, since the 2024 DMG has none for NPC allies: each Ally counts as one more character whose level is its
+ * CR, from 1 to 20 (a CR 1/2 guard is a level 1 character, a CR 5 knight a level 5 one).
+ */
+export function allyLevel(cr: number | null | undefined): number {
+  if (cr === null || cr === undefined || !Number.isFinite(cr)) return 1;
+  return Math.max(1, Math.min(20, Math.floor(cr)));
+}
+
+/**
+ * The budget for the present PCs plus the Allies. Allies only add to a party: with no present PCs there's nothing to
+ * rate, so the budget stays empty.
+ */
+export function budgetWithAllies(levels: number[], allies: { cr: number | null; count: number }[], table: number[][]): Budget {
+  if (!levels.length) return partyBudget([], table);
+  const extra = allies.flatMap(a => Array<number>(Math.max(0, a.count)).fill(allyLevel(a.cr)));
+  return partyBudget([...levels, ...extra], table);
+}
+
 /** XP for one creature of a CR, the same way dnd5e's Actor5e#getCRExp works. */
 export function crToXp(cr: number | null | undefined, table: number[]): number {
   if (cr === null || cr === undefined || !Number.isFinite(cr)) return 0;

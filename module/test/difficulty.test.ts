@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandOf, crToXp, meter, partyBudget } from "../src/difficulty";
+import { allyLevel, bandOf, budgetWithAllies, crToXp, meter, partyBudget } from "../src/difficulty";
 
 // dnd5e 5.3.2's CONFIG.DND5E.ENCOUNTER_DIFFICULTY rows 0-5 and CR_EXP_LEVELS start.
 const TABLE = [[0, 0, 0], [50, 75, 100], [100, 150, 200], [150, 225, 400], [250, 375, 500], [500, 750, 1100]];
@@ -42,5 +42,24 @@ describe("bandOf", () => {
     const m = meter(1000, { low: 500, moderate: 750, high: 1000 });
     expect(m.stops).toEqual({ low: 40, moderate: 60, high: 80 });
     expect(m.pct).toBe(80);
+  });
+});
+
+describe("allies", () => {
+  it("count as a character of their CR, from level 1 to 20", () => {
+    expect(allyLevel(0.5)).toBe(1);
+    expect(allyLevel(0)).toBe(1);
+    expect(allyLevel(3)).toBe(3);
+    expect(allyLevel(30)).toBe(20);
+    expect(allyLevel(null)).toBe(1);
+  });
+  it("raise the party's budget once per ally", () => {
+    // Two level 3 PCs, plus two CR 1/2 guards (level 1) and a CR 5 knight (level 5).
+    expect(budgetWithAllies([3, 3], [{ cr: 0.5, count: 2 }, { cr: 5, count: 1 }], TABLE))
+      .toEqual(partyBudget([3, 3, 1, 1, 5], TABLE));
+    expect(budgetWithAllies([3], [], TABLE)).toEqual(partyBudget([3], TABLE));
+  });
+  it("add nothing without present PCs", () => {
+    expect(budgetWithAllies([], [{ cr: 5, count: 3 }], TABLE)).toEqual({ low: 0, moderate: 0, high: 0 });
   });
 });

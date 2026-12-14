@@ -30,6 +30,11 @@ export interface EntryCache {
   xp: number;
 }
 
+/** An Ally's saved line. Allies aren't dnd5e members (those stay the enemies), so the count is saved here too. */
+export interface AllyCache extends EntryCache {
+  count: number;
+}
+
 export interface EncounterFlags {
   status: Status;
   tags: string[];
@@ -38,6 +43,8 @@ export interface EncounterFlags {
   /** UUID of a linked JournalEntryPage, JournalEntry or Scene. */
   link: string | null;
   entries: EntryCache[];
+  /** NPCs fighting on the party's side: they raise the difficulty budget and join the fight as Friendly tokens. */
+  allies?: AllyCache[];
   /** The Master Copy this Encounter was copied from, if any. */
   copiedFrom?: string | null;
   /** In its lair: Import puts every monster that has a lair inside it (2024 rules, +1 legendary action and resistance). */

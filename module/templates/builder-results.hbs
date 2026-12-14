@@ -14,8 +14,8 @@
         <span class="ed-result-sub">CR {{crLabel}} · {{xpLabel}} XP · {{subtitle}}</span>
         <span class="ed-result-pack" data-tooltip="Compendium: {{packLabel}}">{{source}}</span>
       </div>
-      <button type="button" class="icon fa-solid {{#if ../swapping}}fa-right-left{{else}}fa-plus{{/if}}" data-action="edAdd"
-        {{#unless ../canAdd}}disabled{{/unless}} data-tooltip="{{#if ../swapping}}Swap in{{else}}Add to the Encounter{{/if}}" aria-label="Add {{name}}"></button>
+      <button type="button" class="icon fa-solid {{#if ../swapping}}fa-right-left{{else}}fa-plus{{/if}} {{#if ../toAllies}}ed-add-ally{{/if}}" data-action="edAdd"
+        {{#unless ../canAdd}}disabled{{/unless}} data-tooltip="{{#if ../swapping}}Swap in{{else}}Add to {{../addTo}}{{/if}}" aria-label="Add {{name}}"></button>
     </li>
     {{else}}
     <li class="ed-empty">No monsters match.</li>

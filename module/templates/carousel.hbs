@@ -6,7 +6,7 @@
   <div class="ed-car-round" aria-label="Round {{round}}"><i class="fa-solid fa-chevron-right" inert></i><span>{{round}}</span></div>
   <ol class="ed-car-list">
     {{#each cards}}
-    <li class="ed-car-item {{#if current}}current{{/if}} {{#if hero}}hero{{/if}} {{#if defeated}}defeated{{/if}} {{#if secret}}secret{{/if}}" data-combatant-id="{{id}}">
+    <li class="ed-car-item {{#if current}}current{{/if}} {{#if hero}}hero{{/if}} {{#if ally}}ally{{/if}} {{#if defeated}}defeated{{/if}} {{#if secret}}secret{{/if}}" data-combatant-id="{{id}}">
       <div class="ed-car-card" data-action="edCard" data-tooltip="{{name}}" aria-label="{{name}}">
         <img class="ed-car-portrait" src="{{img}}" alt="">
         {{#if bloodied}}<span class="ed-car-bloodied" role="img" aria-label="Bloodied"></span>{{/if}}
@@ -23,6 +23,7 @@
         {{#if hp}}<span class="ed-car-bar"><span class="{{#if hp.low}}low{{/if}}" style="width: {{hp.pct}}%"></span></span>{{/if}}
       </div>
       {{#if hero}}<div class="ed-car-trim"><img src="{{@root.trim}}" alt=""></div>{{/if}}
+      {{#if ally}}<div class="ed-car-ally" role="img" aria-label="Ally" data-tooltip="Ally"><i class="fa-solid fa-handshake" inert></i></div>{{/if}}
       {{#if hp}}<span class="ed-car-hp">{{hp.text}}</span>{{/if}}
       {{#if (or legendary resistance)}}
       <div class="ed-car-legend" aria-label="Legendary actions and resistances left: hover for the Legendary Menu">

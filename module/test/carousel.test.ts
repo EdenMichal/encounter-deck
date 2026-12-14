@@ -47,6 +47,15 @@ describe("buildCards", () => {
     expect(h).toMatchObject({ init: "21", hp: { text: "18/26" }, bloodied: false });
   });
 
+  it("tints an ally but shows players only its Bloodied state, like a monster", () => {
+    const guard = base({ id: "a", name: "Guard", ally: true, hp: { value: 3, max: 11 } });
+    const [a] = buildCards([guard], null, false);
+    expect(a).toMatchObject({ ally: true, hero: false, init: null, hp: null, ac: null, bloodied: true });
+    // A Hero with a Friendly token is still a Hero.
+    expect(buildCards([{ ...hero, ally: true }], null, false)[0]).toMatchObject({ ally: false, hero: true });
+    expect(buildCards([goblin], null, true)[0].ally).toBe(false);
+  });
+
   it("shows AC to the GM, and to players only for heroes", () => {
     expect(buildCards([goblin, hero], null, true).map(c => c.ac)).toEqual(["13", "13"]);
     expect(buildCards([goblin, hero], null, false).map(c => c.ac)).toEqual([null, "13"]);

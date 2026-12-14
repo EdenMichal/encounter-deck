@@ -10,7 +10,7 @@ It needs Foundry VTT v14 and dnd5e 5.3 or later. To install it, paste this manif
 https://github.com/EdenMichal/encounter-deck/releases/latest/download/module.json
 ```
 
-This is v1.2, and the [changelog](CHANGELOG.md) lists what each version added.
+This is v1.3, and the [changelog](CHANGELOG.md) lists what each version added.
 
 ## Screenshots
 
@@ -26,7 +26,8 @@ From a real campaign, so you can see what it looks like at the table.
 
 - **Campaigns.** Several campaigns in one world, each with its own folders of encounters and its own party (an Actors folder). Mark who's at the table tonight, and pick XP or Milestone per campaign.
 - **The Builder.** A drawer beside the Combat tab. Search your monster compendiums, filter by CR, type, size, habitat and source book, and add monsters with a click or a drag. A live 2024 difficulty meter shows how hard it is for tonight's party.
-- **Encounters.** Each one has its monsters, notes, tactics, tags, a link to a journal page or scene, a status (Draft, Ready, Completed), and an "in its lair" switch for legendary monsters.
+- **Allies.** Add the NPCs fighting beside the party in the Builder's Allies section. Each ally counts as one more party member at a level equal to its CR, which raises the difficulty budget. Import brings them in on Friendly tokens, and they earn no XP.
+- **Encounters.** Each one has its monsters, allies, notes, tactics, tags, a link to a journal page or scene, a status (Draft, Ready, Completed), and an "in its lair" switch for legendary monsters.
 - **Shared Library.** Reusable encounters for every campaign. Using one makes a copy in the campaign, so the original stays untouched.
 - **Sources.** Pick which compendiums the Builder searches. Every monster shows where it comes from, such as "SRD 5.2 · 2024" or "Monster Manual 2024".
 

@@ -1,8 +1,8 @@
 /** Render context for the encounter browser in the Combat tab. Built from the pack's index only. */
 import { MODULE_ID, STATUS_LABELS, type EncounterFlags, type Status } from "../constants";
 import { activeCampaign, advancementOf, partyOf } from "../campaigns";
-import { BAND_LABELS, bandOf, partyBudget, type Budget } from "../difficulty";
-import { readEntries, totalCount, totalXp } from "../entries";
+import { BAND_LABELS, bandOf, budgetWithAllies, type Budget } from "../difficulty";
+import { readAllies, readEntries, totalCount, totalXp } from "../entries";
 import { setting } from "../settings";
 import { lookupMonster } from "../sources";
 import { campaignFolders, childFolders, depthOf, encountersIn, kindOf, libraryFolder, pack } from "../store";
@@ -11,11 +11,16 @@ export interface BrowserUi { query: string; openEncounter: string | null }
 
 const fmt = (n: number) => new Intl.NumberFormat(game.i18n.lang).format(n);
 
-export function partyContext(campaign: any) {
+/** The Active Campaign's present PCs and their difficulty budget, raised by an Encounter's Allies when given. */
+export function partyContext(campaign: any, allies: { cr: number | null; count: number }[] = []) {
   const party = campaign ? partyOf(campaign) : [];
-  const budget: Budget = partyBudget(party.filter(m => m.present).map(m => m.level), CONFIG.DND5E.ENCOUNTER_DIFFICULTY);
+  const levels = party.filter(m => m.present).map(m => m.level);
+  const budget: Budget = budgetWithAllies(levels, allies, CONFIG.DND5E.ENCOUNTER_DIFFICULTY);
   return {
     budget,
+    levels,
+    /** Allies that count toward this budget (none without present PCs). */
+    allyCount: levels.length ? allies.reduce((n, a) => n + Math.max(0, a.count), 0) : 0,
     members: party.map(({ actor, present, level }) => ({ id: actor.id, name: actor.name, img: actor.img, level, present })),
     presentCount: party.filter(m => m.present).length,
     budgetText: budget.high ? `Low ${fmt(budget.low)} · Moderate ${fmt(budget.moderate)} · High ${fmt(budget.high)} XP` : "",
@@ -35,13 +40,19 @@ export function browserContext(ui: BrowserUi) {
     const flags: EncounterFlags = e.flags?.[MODULE_ID] ?? {};
     const status: Status = flags.status ?? "draft";
     const entries = readEntries(e.system?.members ?? [], flags.entries ?? [], lookupMonster);
+    const allies = readAllies(flags.allies ?? [], lookupMonster);
     const xp = totalXp(entries);
-    const band = entries.length ? bandOf(xp, party.budget) : "empty";
+    const budget = allies.length ? budgetWithAllies(party.levels, allies, CONFIG.DND5E.ENCOUNTER_DIFFICULTY) : party.budget;
+    const band = entries.length ? bandOf(xp, budget) : "empty";
+    const allyCount = totalCount(allies);
     return {
       id: e._id, name: e.name, status, statusLabel: STATUS_LABELS[status], isLibrary,
       tags: flags.tags ?? [], count: totalCount(entries), xp: fmt(xp), band, bandLabel: BAND_LABELS[band],
-      missing: entries.some(en => en.missing), linked: !!flags.link, inLair: !!flags.inLair, active: ui.openEncounter === e._id,
-      summary: entries.map(en => `${en.name} ×${en.count}`).join(", "),
+      allyCount, missing: [...entries, ...allies].some(en => en.missing), linked: !!flags.link, inLair: !!flags.inLair, active: ui.openEncounter === e._id,
+      summary: [
+        entries.map(en => `${en.name} ×${en.count}`).join(", "),
+        allies.length ? `Allies: ${allies.map(en => `${en.name} ×${en.count}`).join(", ")}` : "",
+      ].filter(Boolean).join(" · "),
     };
   };
   const matches = (r: ReturnType<typeof row>) =>

@@ -29,6 +29,8 @@ export interface CombatantInput {
   initiative: number | null;
   /** A player character, or anything a player owns (a companion). Everyone else is a monster. */
   hero: boolean;
+  /** A monster on the party's side (a Friendly token): shown like a monster, but tinted so the table can tell. */
+  ally?: boolean;
   /** Hidden in the combat tracker: only the GM sees it. */
   hidden: boolean;
   defeated: boolean;
@@ -47,6 +49,8 @@ export interface CardView {
   img: string;
   current: boolean;
   hero: boolean;
+  /** Not a Hero, but fighting on the party's side. Players still see only Bloodied. */
+  ally: boolean;
   defeated: boolean;
   /** Hidden from players; the GM sees the card dimmed. */
   secret: boolean;
@@ -87,6 +91,7 @@ export function buildCards(list: CombatantInput[], currentId: string | null, isG
         img: c.img,
         current: c.id === currentId,
         hero: c.hero,
+        ally: !c.hero && !!c.ally,
         defeated: c.defeated,
         secret: c.hidden,
         init: seesNumbers && c.initiative !== null ? formatInit(c.initiative) : null,

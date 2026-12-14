@@ -1,3 +1,30 @@
+{{#*inline "edEntryRow"}}
+<li class="ed-entry {{#if missing}}missing{{/if}} {{#if swapTarget}}swapping{{/if}}" data-uuid="{{uuid}}">
+  {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-ghost ed-entry-ghost" inert></i>{{/if}}
+  <div class="ed-entry-text">
+    {{#if missing}}
+    <span class="ed-entry-name">{{name}} <span class="ed-missing-tag" data-tooltip="Its Source compendium or the monster itself is gone">missing</span></span>
+    {{else}}
+    <a class="ed-entry-name" data-action="edSheet" data-tooltip="Open the stat block">{{name}}</a>
+    {{/if}}
+    <span class="ed-entry-sub">CR {{crLabel}} · {{xpLabel}} XP</span>
+  </div>
+  {{#if missing}}
+  <button type="button" class="icon fa-solid fa-right-left {{#if swapTarget}}active{{/if}}" data-action="edSwap" data-tooltip="Swap in another monster" aria-label="Swap"></button>
+  {{/if}}
+  <span class="ed-qty">
+    <button type="button" class="icon fa-solid fa-minus" data-action="edDec" aria-label="One fewer"></button>
+    <span class="ed-count">{{count}}</span>
+    <button type="button" class="icon fa-solid fa-plus" data-action="edInc" aria-label="One more"></button>
+  </span>
+  {{#if ally}}
+  <button type="button" class="icon fa-solid fa-hand-fist ed-entry-move" data-action="edMoveSide" data-tooltip="Make it an enemy" aria-label="Make it an enemy"></button>
+  {{else}}
+  <button type="button" class="icon fa-solid fa-handshake ed-entry-move" data-action="edMoveSide" data-tooltip="Make it an ally" aria-label="Make it an ally"></button>
+  {{/if}}
+  <button type="button" class="icon fa-solid fa-trash ed-entry-remove" data-action="edRemove" data-tooltip="Remove" aria-label="Remove"></button>
+</li>
+{{/inline}}
 <section class="ed-entries-wrap">
   {{#if open}}
   <div class="ed-meter ed-band-{{meter.band}}" role="meter" aria-valuenow="{{meter.xp}}" aria-label="Difficulty">
@@ -13,35 +40,33 @@
     </div>
     <p class="ed-meter-party">
       {{#if party.campaign}}
-        {{#if party.presentCount}}{{party.presentCount}} present in {{party.campaign}} · Low {{meter.low}} / Moderate {{meter.moderate}} / High {{meter.high}}{{else}}No present PCs in {{party.campaign}}'s Party Folder{{/if}}
+        {{#if party.presentCount}}{{party.presentCount}} present{{#if party.allyCount}} + {{party.allyCount}} {{#if (eq party.allyCount 1)}}ally{{else}}allies{{/if}}{{/if}} in {{party.campaign}} · Low {{meter.low}} / Moderate {{meter.moderate}} / High {{meter.high}}{{else}}No present PCs in {{party.campaign}}'s Party Folder{{/if}}
       {{else}}No Active Campaign{{/if}}
     </p>
   </div>
-  <ol class="ed-entries ed-dropzone" data-zone="entries">
-    {{#each entries}}
-    <li class="ed-entry {{#if missing}}missing{{/if}} {{#if swapTarget}}swapping{{/if}}" data-uuid="{{uuid}}">
-      {{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-ghost ed-entry-ghost" inert></i>{{/if}}
-      <div class="ed-entry-text">
-        {{#if missing}}
-        <span class="ed-entry-name">{{name}} <span class="ed-missing-tag" data-tooltip="Its Source compendium or the monster itself is gone">missing</span></span>
-        {{else}}
-        <a class="ed-entry-name" data-action="edSheet" data-tooltip="Open the stat block">{{name}}</a>
-        {{/if}}
-        <span class="ed-entry-sub">CR {{crLabel}} · {{xpLabel}} XP</span>
-      </div>
-      {{#if missing}}
-      <button type="button" class="icon fa-solid fa-right-left {{#if swapTarget}}active{{/if}}" data-action="edSwap" data-tooltip="Swap in another monster" aria-label="Swap"></button>
-      {{/if}}
-      <span class="ed-qty">
-        <button type="button" class="icon fa-solid fa-minus" data-action="edDec" aria-label="One fewer"></button>
-        <span class="ed-count">{{count}}</span>
-        <button type="button" class="icon fa-solid fa-plus" data-action="edInc" aria-label="One more"></button>
-      </span>
-      <button type="button" class="icon fa-solid fa-trash ed-entry-remove" data-action="edRemove" data-tooltip="Remove" aria-label="Remove"></button>
-    </li>
-    {{else}}
-    <li class="ed-empty ed-drop-hint">Drag monsters here, or press + on a search result.</li>
-    {{/each}}
-  </ol>
+  <div class="ed-sides">
+    <section class="ed-side ed-side-enemies ed-dropzone {{#if (eq target 'enemies')}}target{{/if}}" data-zone="entries" data-side="enemies">
+      <button type="button" class="ed-side-head" data-action="edTarget" aria-pressed="{{#if (eq target 'enemies')}}true{{else}}false{{/if}}"
+        data-tooltip="{{#if (eq target 'enemies')}}+ on a search result adds here{{else}}Click so + adds here{{/if}}">
+        <i class="fa-solid fa-skull" inert></i> Enemies <span class="ed-side-count">{{count}}</span>
+      </button>
+      <ol class="ed-entries">
+        {{#each entries}}{{> edEntryRow}}{{else}}
+        <li class="ed-empty ed-drop-hint">Drag monsters here, or press + on a search result.</li>
+        {{/each}}
+      </ol>
+    </section>
+    <section class="ed-side ed-side-allies ed-dropzone {{#if (eq target 'allies')}}target{{/if}}" data-zone="allies" data-side="allies">
+      <button type="button" class="ed-side-head" data-action="edTarget" aria-pressed="{{#if (eq target 'allies')}}true{{else}}false{{/if}}"
+        data-tooltip="{{#if (eq target 'allies')}}+ on a search result adds here{{else}}Click so + adds here{{/if}}">
+        <i class="fa-solid fa-handshake" inert></i> Allies <span class="ed-side-count">{{allyCount}}</span>
+      </button>
+      <ol class="ed-entries">
+        {{#each allies}}{{> edEntryRow ally=true}}{{else}}
+        <li class="ed-empty ed-drop-hint">NPCs fighting beside the party. Drag them here, or click Allies and press + on a search result.</li>
+        {{/each}}
+      </ol>
+    </section>
+  </div>
   {{/if}}
 </section>
