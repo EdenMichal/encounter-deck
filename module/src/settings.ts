@@ -1,4 +1,5 @@
 import { CHANGED_HOOK, MODULE_ID, PARTY_BAR_HOOK } from "./constants";
+import { PARTY_BAR_SIZES } from "./party-bar-model";
 
 const changed = () => Hooks.callAll(CHANGED_HOOK);
 const partyBarChanged = () => Hooks.callAll(PARTY_BAR_HOOK);
@@ -48,6 +49,16 @@ export function registerSettings(): void {
     config: true,
     type: Boolean,
     default: true,
+    onChange: partyBarChanged,
+  });
+  game.settings.register(MODULE_ID, "partyBarSize", {
+    name: "Party Bar size",
+    hint: "Compact leaves more room for the map on a laptop. Large is the size it had before version 1.5.",
+    scope: "client",
+    config: true,
+    type: String,
+    choices: PARTY_BAR_SIZES,
+    default: "compact",
     onChange: partyBarChanged,
   });
   // The Party Bar's stats (gear button), its spot ({left, top}, empty until dragged) and whether it's collapsed.

@@ -10,7 +10,7 @@ It needs Foundry VTT v14 and dnd5e 5.3 or later. To install it, paste this manif
 https://github.com/EdenMichal/encounter-deck/releases/latest/download/module.json
 ```
 
-This is v1.4, and the [changelog](CHANGELOG.md) lists what each version added.
+This is v1.5, and the [changelog](CHANGELOG.md) lists what each version added.
 
 ## Screenshots
 
@@ -42,7 +42,7 @@ From a made-up test campaign.
 ### At the table
 
 - **The Carousel.** The fight in initiative order across the top of the screen, for everyone (or only the GM, if you prefer). Players see the heroes' initiative and HP. For monsters, they only see when one is Bloodied.
-- **The Party Bar.** A small bar for the GM with tonight's PCs from the campaign's party, whatever scene is up. It shows each PC's AC, passive Perception, Investigation and Insight, HP, spell save DC and Inspiration. Its d20 button posts dnd5e's roll request card, so each player rolls from their own button, and you can roll for anyone who's away.
+- **The Party Bar.** A small bar for the GM with tonight's PCs from the campaign's party, whatever scene is up. It shows each PC's AC, passive Perception, Investigation and Insight, HP, spell save DC and Inspiration. Its d20 button posts dnd5e's roll request card, so each player rolls from their own button, and you can roll for anyone who's away. It comes in two sizes, Compact and Large, under its gear button.
 - **The table display stays on the map.** If you use Monk's Common Display, it won't pan off the map to follow monsters in the margin.
 
 ### The look
