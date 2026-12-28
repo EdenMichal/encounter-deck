@@ -14,6 +14,7 @@ import { cachedMonsters, invalidateMonsters, loadMonsters, lookupMonster, monste
 import { encounterFlags, getEncounter, isInLibrary, pack, rootOf, folderById } from "../store";
 import { partyContext } from "./browser-model";
 import { duplicate, openLink, removeEncounter, runImport, setStatus } from "./combat-tab";
+import { DIALOG, MAIN } from "./dialogs";
 import { openSourcesDialog, refreshSourcesDialog } from "./sources-dialog";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -77,7 +78,7 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "encounter-deck-builder",
     tag: "aside",
-    classes: ["encounter-deck", "ed-builder"],
+    classes: ["encounter-deck", "ed-ui", "ed-builder", "themed", "theme-dark"],
     window: { frame: false, positioned: false },
     actions: {
       edCollapse: act(app => app.setCollapsed(!app.collapsed)),
@@ -570,12 +571,13 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!dropped) return void ui.notifications.warn("That Encounter is gone.");
     const esc = foundry.utils.escapeHTML;
     const choice = await foundry.applications.api.DialogV2.wait({
+      classes: DIALOG,
       window: { title: `Drop "${dropped.name}"` },
       position: { width: 400 },
       content: `<p>"${esc(this.doc.name)}" is open in the Builder. Add the creatures from "${esc(dropped.name)}" to it, or open "${esc(dropped.name)}" instead?</p>`,
       buttons: [
-        { action: "add", label: "Add its creatures", icon: "fa-solid fa-plus", default: true },
-        { action: "open", label: "Open it instead", icon: "fa-solid fa-folder-open" },
+        { action: "add", label: "Add its creatures", class: MAIN, default: true },
+        { action: "open", label: "Open it instead" },
       ],
       rejectClose: false,
     }).catch(() => null);

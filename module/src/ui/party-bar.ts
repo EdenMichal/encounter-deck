@@ -13,6 +13,8 @@ import {
   requestMessageData, rollGroups, spellDcOf, startPosition, statToggles, type MemberInput, type RollChoice,
 } from "../party-bar-model";
 import { setSetting, setting } from "../settings";
+import { DIALOG, MAIN, PANE, ask, field } from "./dialogs";
+import { lookMenu } from "./menu";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const esc = (s: string) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -122,7 +124,7 @@ class PartyBar extends HandlebarsApplicationMixin(ApplicationV2) {
     id: "encounter-deck-party-bar",
     tag: "section",
     // The core "fade the UI" look (faded-ui), as the players list and hotbar have, is added on render unless pinned.
-    classes: ["encounter-deck", "ed-party-bar"],
+    classes: [...PANE, "ed-party-bar"],
     window: { frame: false, positioned: false },
     actions: {
       // The second click of a double-click opens the sheet (see _onFirstRender), so it doesn't pan again.
@@ -197,7 +199,7 @@ class PartyBar extends HandlebarsApplicationMixin(ApplicationV2) {
       event.dataTransfer.setData("text/plain", JSON.stringify(actor.toDragData()));
       event.dataTransfer.effectAllowed = "copy";
     });
-    new foundry.applications.ux.ContextMenu.implementation(el, ".ed-pb-member", this.memberMenu(), { jQuery: false, fixed: true });
+    lookMenu(el, ".ed-pb-member", this.memberMenu());
   }
 
   memberMenu(): any[] {
@@ -271,13 +273,13 @@ async function toggleInspiration(actor: any): Promise<void> {
 /** The gear button: which stats the bar shows, for this client. */
 async function editStats(): Promise<void> {
   const current = statToggles(setting("partyBarStats"));
-  const rows = STATS.map(s => `<label class="ed-pb-check"><input type="checkbox" name="${s.key}" ${current[s.key] ? "checked" : ""}> ${esc(s.label)}</label>`).join("");
+  const rows = STATS.map(s => `<label class="ed-check"><input type="checkbox" name="${s.key}" ${current[s.key] ? "checked" : ""}> ${esc(s.label)}</label>`).join("");
   const result = await DialogV2.prompt({
-    window: { title: "Party Bar", icon: "fa-solid fa-gear" },
-    classes: ["encounter-deck", "ed-pb-dialog"],
-    content: `<p class="hint">What each PC on the bar shows (for you only).</p><div class="ed-pb-checks">${rows}</div>`,
+    window: { title: "Party Bar" },
+    classes: DIALOG,
+    content: `<p>What each PC on the bar shows. Only you see this.</p><div class="ed-checks">${rows}</div>`,
     ok: {
-      label: "Save", icon: "fa-solid fa-check",
+      label: "Save changes", icon: "", class: MAIN,
       callback: (_event: Event, button: HTMLButtonElement) =>
         Object.fromEntries(STATS.map(s => [s.key, !!(button.form!.elements.namedItem(s.key) as HTMLInputElement | null)?.checked])),
     },
@@ -315,16 +317,18 @@ async function requestRoll(only?: string): Promise<void> {
     g.options.map(o => `<option value="${esc(o.value)}" ${o.value === lastRoll.value ? "selected" : ""}>${esc(o.label)}</option>`).join("")
   }</optgroup>`).join("");
   const result = await DialogV2.prompt({
-    window: { title: "Request a Roll", icon: "fa-solid fa-dice-d20" },
-    classes: ["encounter-deck", "ed-pb-dialog"],
+    window: { title: "Request a roll" },
+    classes: DIALOG,
     position: { width: 440 },
     content: `
       <fieldset class="ed-pb-picks"><legend>Who rolls</legend>${picks}</fieldset>
-      <div class="form-group"><label>Roll</label><div class="form-fields"><select name="roll">${groups}</select></div></div>
-      <div class="form-group"><label>DC</label><div class="form-fields"><input type="number" name="dc" min="1" step="1" placeholder="None" value="${esc(lastRoll.dc)}"></div></div>
-      <div class="form-group"><label>Flavour</label><div class="form-fields"><input type="text" name="flavor" placeholder="Optional: what the roll is for"></div></div>`,
+      <div class="ed-roll-row">
+        ${field("Roll", `<select name="roll">${groups}</select>`)}
+        ${field("DC", `<input type="number" name="dc" min="1" step="1" placeholder="None" value="${esc(lastRoll.dc)}">`)}
+      </div>
+      ${field("Flavour", `<input type="text" name="flavor" placeholder="Optional: what the roll is for">`)}`,
     ok: {
-      label: "Request", icon: "fa-solid fa-dice-d20",
+      label: "Request the roll", icon: "", class: MAIN,
       callback: (_event: Event, button: HTMLButtonElement) => {
         const form = button.form!;
         const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
@@ -359,14 +363,13 @@ export async function checkMonkBar(): Promise<void> {
   let disabled = true;
   try { disabled = !!game.settings.get(MONK, "disable-tokenbar"); } catch { return; }
   if (disabled) return void setSetting("monkBarAsked", true);
-  const turnOff = await DialogV2.confirm({
-    window: { title: "Encounter Deck" },
-    content: `<p>Encounter Deck now has a Party Bar: the Active Campaign's Present PCs with their AC and passive scores, and a button to request rolls. Monk's TokenBar shows its own bar too.</p>
+  const turnOff = await ask({
+    title: "Two party bars",
+    text: `<p>Encounter Deck now has a Party Bar: the Active Campaign's Present PCs with their AC and passive scores, and a button to request rolls. Monk's TokenBar shows its own bar too.</p>
       <p>Turn off Monk's TokenBar's bar on this computer? Its loot dialog and XP features keep working, and the Party Bar starts where its bar was. Foundry will ask to reload this window. You won't be asked again.</p>`,
-    yes: { label: "Turn it off", icon: "fa-solid fa-power-off" },
-    no: { label: "Keep both" },
-    rejectClose: false,
-  }).catch(() => false);
+    yes: "Turn it off",
+    no: "Keep both",
+  });
   await setSetting("monkBarAsked", true);
   if (!turnOff) return;
   await game.settings.set(MONK, "disable-tokenbar", true);

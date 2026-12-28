@@ -17,6 +17,8 @@ import { addHeroToFight, addToFight, combatFlags, importEncounter, isHero } from
 import { coreRenderOptions } from "../tracker-render";
 import { browserContext, type BrowserUi } from "./browser-model";
 import { builder, openBuilder } from "./builder";
+import { DIALOG, MAIN, RISKY, askName, confirmDelete, field } from "./dialogs";
+import { lookMenu } from "./menu";
 import { isMonster, showStatBlock } from "./statblocks";
 
 const { DialogV2 } = foundry.applications.api;
@@ -28,27 +30,8 @@ const act = (fn: (app: any, target: HTMLElement, event: Event) => unknown): Hand
 const folderOf = (t: HTMLElement) => t.closest<HTMLElement>("[data-folder-id]")!.dataset.folderId!;
 const encounterOf = (t: HTMLElement) => t.closest<HTMLElement>("[data-encounter-id]")!.dataset.encounterId!;
 
-export async function askName(title: string, label: string, value = ""): Promise<string | null> {
-  const result = await DialogV2.input({
-    window: { title },
-    content: `<div class="form-group"><label>${esc(label)}</label><div class="form-fields"><input type="text" name="name" value="${esc(value)}" autofocus></div></div>`,
-    ok: { label: "Save", icon: "fa-solid fa-check" },
-    rejectClose: false,
-  }).catch(() => null);
-  const name = result?.name?.trim();
-  return name || null;
-}
-
-async function confirmDelete(what: string): Promise<boolean> {
-  return !!(await DialogV2.confirm({
-    window: { title: "Delete" },
-    content: `<p>Delete <strong>${esc(what)}</strong>? This can't be undone.</p>`,
-    rejectClose: false,
-  }).catch(() => false));
-}
-
 async function newCampaign(): Promise<void> {
-  const name = await askName("New Campaign", "Campaign name");
+  const name = await askName("New campaign", "Campaign name", "Make campaign");
   if (name) await createCampaign(name);
 }
 
@@ -59,19 +42,21 @@ async function campaignSettings(): Promise<void> {
   const options = (choices: Record<string, string>, selected: string) =>
     Object.entries(choices).map(([v, l]) => `<option value="${esc(v)}" ${v === selected ? "selected" : ""}>${esc(l)}</option>`).join("");
   const worldMode = setting("defaultAdvancement") === "milestone" ? "Milestone" : "XP";
-  const content = `
-    <div class="form-group"><label>Name</label><div class="form-fields"><input type="text" name="name" value="${esc(campaign.name)}"></div></div>
-    <div class="form-group"><label>Party Folder</label><div class="form-fields"><select name="partyFolder">${options(actorFolderChoices(), flags.partyFolder ?? "")}</select></div>
-      <p class="hint">Only the player characters directly inside this Actors folder are the party.</p></div>
-    <div class="form-group"><label>Advancement Mode</label><div class="form-fields"><select name="advancement">${options({ default: `World default (${worldMode})`, xp: "XP", milestone: "Milestone" }, flags.advancement)}</select></div></div>`;
+  const content = [
+    field("Name", `<input type="text" name="name" value="${esc(campaign.name)}">`),
+    field("Party Folder", `<select name="partyFolder">${options(actorFolderChoices(), flags.partyFolder ?? "")}</select>`,
+      "Only the player characters directly inside this Actors folder are the party."),
+    field("Advancement Mode", `<select name="advancement">${options({ default: `World default (${worldMode})`, xp: "XP", milestone: "Milestone" }, flags.advancement)}</select>`),
+  ].join("");
   const choice = await DialogV2.wait({
+    classes: DIALOG,
     window: { title: `Campaign: ${campaign.name}` },
     position: { width: 420 },
     content,
     buttons: [
-      { action: "save", label: "Save", icon: "fa-solid fa-check", default: true,
+      { action: "save", label: "Save changes", class: MAIN, default: true,
         callback: (_e: Event, button: any) => new foundry.applications.ux.FormDataExtended(button.form).object },
-      { action: "delete", label: "Delete Campaign", icon: "fa-solid fa-trash" },
+      { action: "delete", label: "Delete campaign", class: RISKY },
     ],
     rejectClose: false,
   }).catch(() => null);
@@ -88,14 +73,14 @@ async function campaignSettings(): Promise<void> {
 }
 
 async function newEncounter(folderId: string): Promise<void> {
-  const name = await askName("New Encounter", "Encounter name", "New Encounter");
+  const name = await askName("New encounter", "Encounter name", "Make encounter", "New encounter");
   if (!name) return;
   const doc = await createEncounter(folderId, name);
   if (doc) openBuilder(doc.id);
 }
 
 async function newFolder(parentId: string): Promise<void> {
-  const name = await askName("New Folder", "Folder name");
+  const name = await askName("New folder", "Folder name", "Make folder");
   if (name) await createFolder(name, parentId);
 }
 
@@ -156,7 +141,7 @@ export async function openLink(uuid: string | null | undefined): Promise<void> {
 export function createCombatTab(Base: any) {
   return class EncounterDeckCombatTracker extends Base {
     static DEFAULT_OPTIONS = {
-      classes: ["encounter-deck-tab"],
+      classes: ["encounter-deck-tab", "themed", "theme-dark"],
       actions: {
         edNewCampaign: act(() => newCampaign()),
         edCampaignSettings: act(() => campaignSettings()),
@@ -266,10 +251,8 @@ export function createCombatTab(Base: any) {
         this.#renderQuery();
       });
       this.bindDragDrop(el);
-      const menu = (selector: string, items: any[]) =>
-        new foundry.applications.ux.ContextMenu.implementation(el, selector, items, { jQuery: false, fixed: true });
-      menu(".ed-row", this.rowMenu());
-      menu(".ed-folder-head", this.folderMenu());
+      lookMenu(el, ".ed-row", this.rowMenu());
+      lookMenu(el, ".ed-folder-head", this.folderMenu());
     }
 
     _onClose(options: any) {
@@ -394,10 +377,10 @@ export function createCombatTab(Base: any) {
           visible: (li: HTMLElement) => statusOf(li) !== status && !(status === "completed" && library(li)),
           onClick: (_e: Event, li: HTMLElement) => setStatus(id(li), status),
         })),
-        { label: "Open Link", icon: "fa-solid fa-link", visible: (li: HTMLElement) => !!entry(li)?.flags?.[MODULE_ID]?.link,
+        { label: "Open link", icon: "fa-solid fa-link", visible: (li: HTMLElement) => !!entry(li)?.flags?.[MODULE_ID]?.link,
           onClick: (_e: Event, li: HTMLElement) => openLink(entry(li)?.flags?.[MODULE_ID]?.link) },
         { label: "Rename", icon: "fa-solid fa-pen", onClick: async (_e: Event, li: HTMLElement) => {
-          const name = await askName("Rename Encounter", "Encounter name", entry(li)?.name);
+          const name = await askName("Rename encounter", "Encounter name", "Rename", entry(li)?.name);
           if (name) (await getEncounter(id(li)))?.update({ name });
         } },
         { label: "Delete", icon: "fa-solid fa-trash", onClick: (_e: Event, li: HTMLElement) => removeEncounter(id(li)) },
@@ -408,14 +391,14 @@ export function createCombatTab(Base: any) {
       const folder = (li: HTMLElement) => folderById(folderOf(li));
       const isRoot = (li: HTMLElement) => !!kindOf(folder(li));
       return [
-        { label: "New Encounter", icon: "fa-solid fa-plus", visible: (li: HTMLElement) => li.dataset.completed !== "true",
+        { label: "New encounter", icon: "fa-solid fa-plus", visible: (li: HTMLElement) => li.dataset.completed !== "true",
           onClick: (_e: Event, li: HTMLElement) => newEncounter(folderOf(li)) },
-        { label: "New Folder", icon: "fa-solid fa-folder-plus", visible: (li: HTMLElement) => li.dataset.canNest === "true",
+        { label: "New folder", icon: "fa-solid fa-folder-plus", visible: (li: HTMLElement) => li.dataset.canNest === "true",
           onClick: (_e: Event, li: HTMLElement) => newFolder(folderOf(li)) },
-        { label: "Campaign Settings", icon: "fa-solid fa-gear", visible: (li: HTMLElement) => kindOf(folder(li)) === "campaign",
+        { label: "Campaign settings", icon: "fa-solid fa-gear", visible: (li: HTMLElement) => kindOf(folder(li)) === "campaign",
           onClick: () => campaignSettings() },
         { label: "Rename", icon: "fa-solid fa-pen", visible: (li: HTMLElement) => !isRoot(li), onClick: async (_e: Event, li: HTMLElement) => {
-          const name = await askName("Rename Folder", "Folder name", folder(li)?.name);
+          const name = await askName("Rename folder", "Folder name", "Rename", folder(li)?.name);
           if (name) await folder(li)?.update({ name });
         } },
         { label: "Delete", icon: "fa-solid fa-trash", visible: (li: HTMLElement) => !isRoot(li), onClick: async (_e: Event, li: HTMLElement) => {

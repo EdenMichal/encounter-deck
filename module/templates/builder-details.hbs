@@ -1,24 +1,24 @@
 <section class="ed-details">
-  {{#if open}}
+  {{~#if open}}
   <label class="ed-field">Tags <input type="text" name="tags" value="{{tags}}" placeholder="ambush, forest, boss"></label>
-  <label class="ed-toggle ed-lair-toggle" data-tooltip="Import puts every monster that has a lair inside it: one more legendary action and legendary resistance (2024 rules)">
+  <label class="ed-check" data-tooltip="Import puts every monster that has a lair inside it: one more legendary action and legendary resistance (2024 rules)">
     <input type="checkbox" name="inLair" {{#if inLair}}checked{{/if}}> <i class="fa-solid fa-dungeon" inert></i> In its lair
   </label>
   <div class="ed-field">Link
     <div class="ed-dropzone ed-link-zone" data-zone="link">
       {{#if link}}
-      <a data-action="edOpenLink" class="{{#if link.missing}}ed-missing{{/if}}"><i class="fa-solid {{link.icon}}" inert></i> {{link.name}}</a>
-      <button type="button" class="icon fa-solid fa-xmark" data-action="edClearLink" data-tooltip="Remove link" aria-label="Remove link"></button>
+      <a data-action="edOpenLink" class="{{#if link.missing}}ed-wrong-icon{{/if}}"><i class="fa-solid {{link.icon}}" inert></i> {{link.name}}</a>
+      <button type="button" class="ed-square ed-small ed-quiet" data-action="edClearLink" data-tooltip="Remove link" aria-label="Remove link"><i class="fa-solid fa-xmark" inert></i></button>
       {{else}}
-      <span class="ed-hint">Drop a journal page or scene here</span>
+      <span class="ed-note">Drop a journal page or scene here</span>
       {{/if}}
     </div>
   </div>
   <label class="ed-field">Notes <textarea name="notes" rows="3">{{notes}}</textarea></label>
   <label class="ed-field">Tactics <textarea name="tactics" rows="3">{{tactics}}</textarea></label>
   <footer class="ed-details-foot">
-    <button type="button" data-action="edDuplicate"><i class="fa-solid fa-clone" inert></i> Duplicate</button>
-    <button type="button" data-action="edDelete"><i class="fa-solid fa-trash" inert></i> Delete</button>
+    <button type="button" data-action="edDuplicate">Duplicate</button>
+    <button type="button" class="ed-risky" data-action="edDelete">Delete</button>
   </footer>
-  {{/if}}
+  {{/if~}}
 </section>

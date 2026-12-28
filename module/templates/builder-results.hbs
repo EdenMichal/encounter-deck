@@ -1,6 +1,6 @@
 <section class="ed-results-wrap">
   {{#if loading}}
-  <p class="ed-empty-note"><i class="fa-solid fa-spinner fa-spin" inert></i> Reading the Sources…</p>
+  <p class="ed-note"><i class="fa-solid fa-spinner fa-spin" inert></i> Reading the Sources…</p>
   {{else}}
   <p class="ed-results-count">
     {{#if swapping}}<strong>Pick a replacement for the missing monster.</strong>{{else}}{{total}} monsters{{#if limited}}, showing the first {{limit}}{{/if}}{{/if}}
@@ -11,14 +11,14 @@
       <img src="{{img}}" alt="" loading="lazy">
       <div class="ed-result-text">
         <a class="ed-result-name" data-action="edSheet" data-tooltip="Open the stat block">{{name}}</a>
-        <span class="ed-result-sub">CR {{crLabel}} · {{xpLabel}} XP · {{subtitle}}</span>
-        <span class="ed-result-pack" data-tooltip="Compendium: {{packLabel}}">{{source}}</span>
+        <span class="ed-result-sub">CR {{crLabel}}, {{xpLabel}} XP</span>
+        <span class="ed-result-more"><span>{{subtitle}}</span> <span class="ed-result-pack" data-tooltip="Compendium: {{packLabel}}">{{source}}</span></span>
       </div>
-      <button type="button" class="icon fa-solid {{#if ../swapping}}fa-right-left{{else}}fa-plus{{/if}} {{#if ../toAllies}}ed-add-ally{{/if}}" data-action="edAdd"
-        {{#unless ../canAdd}}disabled{{/unless}} data-tooltip="{{#if ../swapping}}Swap in{{else}}Add to {{../addTo}}{{/if}}" aria-label="Add {{name}}"></button>
+      <button type="button" class="ed-square ed-small" data-action="edAdd"
+        {{#unless ../canAdd}}disabled{{/unless}} data-tooltip="{{#if ../swapping}}Swap in{{else}}Add to {{../addTo}}{{/if}}" aria-label="{{#if ../swapping}}Swap in{{else}}Add{{/if}} {{name}}"><i class="fa-solid {{#if ../swapping}}fa-right-left{{else}}fa-plus{{/if}} {{#if ../toAllies}}ed-ally-icon{{/if}}" inert></i></button>
     </li>
     {{else}}
-    <li class="ed-empty">No monsters match.</li>
+    <li class="ed-note">No monsters match these filters.</li>
     {{/each}}
   </ol>
   {{/if}}

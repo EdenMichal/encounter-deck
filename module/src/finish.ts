@@ -9,6 +9,7 @@ import { splitXp } from "./fight";
 import { combatFlags, importedFolders, type ImportRecord } from "./importer";
 import { setting, setSetting } from "./settings";
 import { folderById, getEncounter } from "./store";
+import { ask } from "./ui/dialogs";
 
 export function startFinish(): void {
   Hooks.on("deleteCombat", (combat: any, _options: any, userId: string) => {
@@ -57,7 +58,8 @@ async function awardXp(imports: ImportRecord[]): Promise<void> {
     const names = [...new Set(records.map(r => r.name))].join(", ");
     await CONFIG.ChatMessage.documentClass.create({
       speaker: { alias: "Encounter Deck" },
-      content: `<p><strong>${foundry.utils.escapeHTML(names)}</strong>: ${present.length === 1 ? "the party gains" : `each of ${present.length} PCs gains`} <strong>${each} XP</strong>.</p>`,
+      content: `<div class="encounter-deck ed-chat"><h4>${foundry.utils.escapeHTML(names)}</h4>
+        <p>${present.length === 1 ? "The party gains" : `Each of ${present.length} PCs gains`} <strong>${each} XP</strong>.</p></div>`,
     });
   }
 }
@@ -86,11 +88,12 @@ export async function checkTokenBar(): Promise<void> {
   let on = false;
   try { on = !!game.settings.get("monks-tokenbar", "show-xp-dialog"); } catch { return; }
   if (!on) return;
-  const turnOff = await foundry.applications.api.DialogV2.confirm({
-    window: { title: "Encounter Deck" },
-    content: `<p>Monk's TokenBar is set to show its XP dialog after every fight. Encounter Deck already awards XP when a fight ends, so the party would get it twice.</p><p>Turn off Monk's TokenBar's "Show XP Dialog"?</p>`,
-    rejectClose: false,
-  }).catch(() => false);
+  const turnOff = await ask({
+    title: "XP after a fight",
+    text: `<p>Monk's TokenBar is set to show its XP dialog after every fight. Encounter Deck already awards XP when a fight ends, so the party would get it twice.</p><p>Turn off Monk's TokenBar's "Show XP Dialog"?</p>`,
+    yes: "Turn it off",
+    no: "Keep it on",
+  });
   await setSetting("tokenBarAsked", true);
   if (turnOff) await game.settings.set("monks-tokenbar", "show-xp-dialog", false);
 }

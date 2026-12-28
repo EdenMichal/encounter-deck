@@ -1,32 +1,30 @@
 <section class="ed-search">
-  <div class="ed-search-name">
-    <input type="search" name="edName" value="{{filter.name}}" placeholder="Search monsters" aria-label="Search monsters">
-  </div>
+  <input type="search" name="edName" value="{{filter.name}}" placeholder="Search monsters" aria-label="Search monsters">
   <div class="ed-search-grid">
-    <label>CR
+    <label class="ed-field ed-wide">CR
       <span class="ed-cr-range">
-        <select name="edCrMin" aria-label="Minimum CR"><option value="">min</option>{{#each crMin}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-        <span>–</span>
-        <select name="edCrMax" aria-label="Maximum CR"><option value="">max</option>{{#each crMax}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <select name="edCrMin" aria-label="Minimum CR"><option value="">Any</option>{{#each crMin}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <span>to</span>
+        <select name="edCrMax" aria-label="Maximum CR"><option value="">Any</option>{{#each crMax}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
       </span>
     </label>
-    <label>Type
+    <label class="ed-field">Type
       <select name="edType"><option value="">Any</option>{{#each types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
     </label>
-    <label>Size
+    <label class="ed-field">Size
       <select name="edSize"><option value="">Any</option>{{#each sizes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
     </label>
-    <label>Habitat
+    <label class="ed-field">Habitat
       <select name="edHabitat"><option value="">Any</option>{{#each habitats}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
     </label>
-    <label class="ed-search-source">Source
+    <label class="ed-field">Source
       <select name="edSource"><option value="">Any</option>{{#each sources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
     </label>
   </div>
   <div class="ed-search-foot">
-    <button type="button" class="ed-link-button" data-action="edSources" data-tooltip="Which compendiums of monsters to search (shared with dnd5e's Compendium Browser)">
+    <button type="button" class="ed-small" data-action="edSources" data-tooltip="Which compendiums of monsters to search (shared with dnd5e's Compendium Browser)">
       <i class="fa-solid fa-book-open-reader" inert></i> Sources ({{sourceCount}})
     </button>
-    <button type="button" class="ed-link-button ed-clear-filters" data-action="edClearFilters" {{#unless filtered}}hidden{{/unless}}>Clear filters</button>
+    <button type="button" class="ed-small ed-quiet ed-clear-filters" data-action="edClearFilters" {{#unless filtered}}hidden{{/unless}}>Clear filters</button>
   </div>
 </section>

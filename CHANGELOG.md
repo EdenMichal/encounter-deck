@@ -2,6 +2,18 @@
 
 What each version of Encounter Deck added, newest first.
 
+## v1.4.0
+
+- **New look:** every screen is now warm black and amber, with frosted glass where a window or bar floats over the scene. It stays dark whatever Foundry's theme is. The colours that mean something are still there, tuned for the dark: gold for Heroes, blue for Allies, green to red for difficulty and HP.
+  - The glass gets darker over a bright scene, so text stays readable. If Foundry feels slow, turn off **Frosted glass** in the module settings. Each computer has its own setting, and a computer set to reduce transparency gets the solid look without it.
+  - Text is larger, long names wrap in the lists, and buttons and fields are easier to hit.
+  - **Carousel and tracker:** a defeated or hidden creature's picture fades, but its name and numbers stay readable. On a laptop-sized screen, the Carousel no longer runs under the open sidebar's buttons.
+- **What moved:**
+  - **Builder:** Import is now a labelled amber button under the Encounter's name, next to its status. The name is the title, and you type straight into it. A tag shows whether + adds to Enemies or Allies.
+  - **Encounter browser:** the party's XP budget is a strip of three numbers. If there's no Campaign yet, a button in the middle of the tab makes one.
+  - **Tracker:** in the narrow tab, a monster's visibility, defeated and ping buttons sit on their own line under its AC and HP. The name takes a full line.
+  - **Dialogs:** buttons say what they do ("Make folder", "Delete", "Keep it"), and Delete sits apart from the rest. When a dialog asks before deleting, "Keep it" is the amber button and Enter presses it.
+
 ## v1.3.0
 
 - **Allies:** NPCs who fight beside the party get their own Allies section in the Builder, under the enemies. It works like the enemies list: drag monsters or NPCs in, use + and − for counts, swap a missing one, and drop in another Encounter to add its allies too.

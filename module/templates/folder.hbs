@@ -5,8 +5,8 @@
     <span class="ed-folder-name">{{node.name}}</span>
     {{#unless node.isCompleted}}
     <span class="ed-folder-controls">
-      <button type="button" class="icon fa-solid fa-plus" data-action="edNewEncounter" data-tooltip="New Encounter" aria-label="New Encounter"></button>
-      {{#if node.canNest}}<button type="button" class="icon fa-solid fa-folder-plus" data-action="edNewFolder" data-tooltip="New folder" aria-label="New folder"></button>{{/if}}
+      <button type="button" class="ed-square ed-small ed-quiet" data-action="edNewEncounter" data-tooltip="New encounter" aria-label="New encounter"><i class="fa-solid fa-plus" inert></i></button>
+      {{#if node.canNest}}<button type="button" class="ed-square ed-small ed-quiet" data-action="edNewFolder" data-tooltip="New folder" aria-label="New folder"><i class="fa-solid fa-folder-plus" inert></i></button>{{/if}}
     </span>
     {{/unless}}
   </div>
@@ -19,22 +19,22 @@
         <span class="ed-row-name">{{name}}</span>
         {{#if linked}}<i class="fa-solid fa-link ed-row-icon" data-tooltip="Linked to a journal page or scene" inert></i>{{/if}}
         {{#if inLair}}<i class="fa-solid fa-dungeon ed-row-icon" data-tooltip="In its lair"></i>{{/if}}
-        {{#if missing}}<i class="fa-solid fa-triangle-exclamation ed-row-icon ed-missing" data-tooltip="Has missing monsters"></i>{{/if}}
-        <button type="button" class="icon fa-solid fa-play ed-import" data-action="edImport" data-tooltip="Import into the scene you're viewing{{#if isLibrary}} (copies it into the Active Campaign first){{/if}}" aria-label="Import"></button>
+        {{#if missing}}<i class="fa-solid fa-triangle-exclamation ed-row-icon ed-wrong-icon" data-tooltip="Has missing monsters"></i>{{/if}}
+        <button type="button" class="ed-square ed-small ed-quiet ed-import" data-action="edImport" data-tooltip="Import into the scene you're viewing{{#if isLibrary}} (copies it into the Active Campaign first){{/if}}" aria-label="Import"><i class="fa-solid fa-play" inert></i></button>
         {{#if isLibrary}}
-        <button type="button" class="icon fa-solid fa-copy ed-use" data-action="edUseMaster" data-tooltip="Use in the Active Campaign (makes a copy)" aria-label="Use in the Active Campaign"></button>
+        <button type="button" class="ed-square ed-small ed-quiet ed-use" data-action="edUseMaster" data-tooltip="Use in the Active Campaign (makes a copy)" aria-label="Use in the Active Campaign"><i class="fa-solid fa-copy" inert></i></button>
         {{else}}
-        <span class="ed-status ed-status-{{status}}">{{statusLabel}}</span>
+        <span class="ed-tag {{#if (eq status 'ready')}}ed-ready{{else if (eq status 'completed')}}ed-plain{{/if}}">{{statusLabel}}</span>
         {{/if}}
       </div>
       <div class="ed-row-meta" {{#if summary}}data-tooltip="{{summary}}"{{/if}}>
-        <span>{{count}} {{#if (eq count 1)}}creature{{else}}creatures{{/if}}{{#if allyCount}} · <i class="fa-solid fa-handshake ed-ally-icon" inert></i> {{allyCount}} {{#if (eq allyCount 1)}}ally{{else}}allies{{/if}}{{/if}} · {{xp}} XP</span>
+        <span>{{count}} {{#if (eq count 1)}}creature{{else}}creatures{{/if}}{{#if allyCount}}, <i class="fa-solid fa-handshake ed-ally-icon" inert></i> {{allyCount}} {{#if (eq allyCount 1)}}ally{{else}}allies{{/if}}{{/if}}, {{xp}} XP</span>
         <span class="ed-band ed-band-{{band}}">{{bandLabel}}</span>
       </div>
-      {{#if tags.length}}<div class="ed-tags">{{#each tags}}<span class="ed-tag">{{this}}</span>{{/each}}</div>{{/if}}
+      {{#if tags.length}}<div class="ed-tags">{{#each tags}}<span class="ed-tag ed-plain">{{this}}</span>{{/each}}</div>{{/if}}
     </li>
     {{/each}}
-    {{#unless node.hasContent}}<li class="ed-empty">Nothing here yet</li>{{/unless}}
+    {{#unless node.hasContent}}<li class="ed-note">Nothing here yet</li>{{/unless}}
   </ol>
   {{/unless}}
 </div>

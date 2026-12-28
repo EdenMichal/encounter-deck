@@ -1,0 +1,90 @@
+/* The combat tracker, in the tab and floating: Foundry's own rows, with AC, HP and a stat block button on each. */
+
+.encounter-deck-tab {
+  --control-size: 32px;
+  color: var(--ed-text);
+  font-family: var(--ed-body);
+}
+
+/* The fight's Encounter, at the top of the tracker (GM only). The tracker takes drops during a fight. */
+.ed-fight-row { margin: 4px 8px 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4; background: var(--ed-raise); border-radius: 10px; box-shadow: inset 0 1px 0 #ffe9c61f; }
+.ed-fight-main { display: flex; align-items: baseline; gap: 8px; }
+.ed-fight-main > i { color: var(--ed-gold); }
+.ed-fight-name { font-weight: 700; color: var(--ed-strong); }
+a.ed-fight-name:hover { color: var(--ed-gold); text-shadow: none; }
+.ed-fight-main .ed-fight-name { flex: 1; min-width: 0; font: 700 18px/1.15 var(--ed-name); overflow-wrap: anywhere; }
+.ed-fight-xp { flex: none; font-variant-numeric: tabular-nums; }
+.ed-fight-lines { list-style: none; margin: 4px 0 0; padding: 0 0 0 24px; }
+.ed-fight-lines li { margin: 0; }
+.ed-fight-note { color: var(--ed-soft); }
+.ed-fight-hint { display: none; margin: 6px 0 0; color: var(--ed-gold); }
+[data-application-part='tracker'].ed-drop { outline: 2px dashed var(--ed-amber); outline-offset: -2px; }
+[data-application-part='tracker'].ed-drop .ed-fight-hint { display: block; }
+
+/* A row with AC and HP: the name gets a line of its own, and the numbers and controls share the one below it. */
+.encounter-deck-tab .combatant:has(> .ed-stats) {
+  display: grid;
+  grid-template-columns: 44px auto minmax(0, 1fr) 40px;
+  grid-template-areas:
+    "art name  name     init"
+    "art stats controls init";
+  align-items: center;
+  gap: 2px 6px;
+  height: auto;
+  > .token-image { grid-area: art; align-self: start; width: 44px; height: 44px; object-fit: cover; object-position: top center; }
+  > .token-name { display: contents; }
+  /* Whole pixels, so the numbers below sit in the middle of their boxes on every row. */
+  > .token-name > .name { grid-area: name; font: 700 14px/18px var(--ed-body); white-space: normal; overflow-wrap: anywhere; }
+  > .token-name > .combatant-controls { grid-area: controls; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0; }
+  .token-effects { flex: 1; min-width: 0; margin-left: 4px; }
+  > .ed-stats { grid-area: stats; }
+  > .token-initiative { grid-area: init; align-self: center; width: 40px; }
+  > .token-initiative input { width: 40px; min-width: 0; min-height: 32px; padding: 0 2px; text-align: center; font: 700 15px/1 var(--ed-body); color: var(--ed-strong); background: var(--ed-sink); border: 1px solid transparent; border-radius: 6px; box-shadow: inset 0 1px 3px #0007; }
+}
+.encounter-deck-tab .combatant-controls > .combatant-control { flex: 0 0 20px; width: 20px; height: 28px; padding: 0; }
+
+/* Hidden or defeated: Foundry fades the picture and strikes out a defeated name, which is enough. The words stay readable. */
+.encounter-deck-tab .combat-tracker .combatant:is(.hide, .defeated), .encounter-deck-tab .combat-tracker .combatant.defeated .name { color: var(--ed-soft); }
+
+/* Whose turn it is. */
+.encounter-deck-tab .combat-tracker .combatant.active { background: var(--ed-picked); border-color: transparent; border-radius: 8px; outline: 0; box-shadow: var(--ed-picked-ring); }
+.encounter-deck-tab .combat-tracker .combatant.active:not(.combatant-group)::before { border: 0; }
+.encounter-deck-tab .encounters button.active { color: var(--ed-strong); border-color: var(--ed-amber); }
+.encounter-deck-tab .combatant-group .group-header { color: inherit; }
+.encounter-deck-tab .combatant-group .group-header :is(.group-numbers, .subtitle, small) { font-size: 13px; color: var(--ed-soft); }
+
+/* The font's digits sit half a pixel high in their line. The pixel of padding puts them in the middle of the HP box,
+   with AC and the maximum on the same baseline. */
+.ed-stats { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.ed-ac { display: inline-flex; align-items: center; gap: 3px; min-width: 32px; padding-top: 1px; font-weight: 700; color: var(--ed-gold); }
+.ed-ac i { font-size: 11px; }
+.ed-hp { display: inline-flex; align-items: center; color: var(--ed-soft); }
+.encounter-deck-tab .ed-hp-input { width: 34px; height: 28px; min-height: 0; padding: 1px 0 0; text-align: center; font: 700 13px/1 var(--ed-body); color: var(--ed-strong); background: var(--ed-sink); border: 1px solid transparent; border-radius: 6px; box-shadow: inset 0 1px 3px #0007; }
+.ed-hp-max { padding: 1px 0 0 2px; }
+.encounter-deck-tab .ed-hp.bloodied .ed-hp-input { color: var(--ed-high); }
+.encounter-deck-tab .ed-hp.down .ed-hp-input { color: var(--ed-over); }
+.encounter-deck-tab .ed-sb-button { flex: none; width: 24px; height: 28px; min-height: 0; padding: 0; }
+
+/* In the narrow tab a monster's numbers and controls don't fit side by side, so the controls get a line of their own. */
+.encounter-deck-tab .combat-tracker { container-type: inline-size; }
+@container (width < 340px) {
+  .encounter-deck-tab .combatant:has(> .ed-stats .ed-sb-button) {
+    grid-template-areas:
+      "art name     name     init"
+      "art stats    stats    init"
+      "art controls controls init";
+  }
+}
+
+/* The step that moves the fight on is the lit one: Begin, then the next turn. Monk's Combat Details turns the large
+   button into End Turn, and then that's the one. */
+.encounter-deck-tab .combat-controls {
+  .combat-control-lg:is([data-action="startCombat"], [data-action="nextTurn"]),
+  &:not(:has(.combat-control-lg[data-action="nextTurn"])) [data-action="nextTurn"] {
+    color: var(--ed-on-amber);
+    background: var(--ed-lit);
+    border-color: transparent;
+    box-shadow: var(--ed-lit-shadow);
+    &:hover { background: linear-gradient(#ffd596, #f5a84d 55%, #e8963a); }
+  }
+}

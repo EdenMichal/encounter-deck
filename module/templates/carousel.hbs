@@ -3,7 +3,7 @@
   {{#if isGM}}
   <button type="button" class="ed-car-nav" data-action="edPrevTurn" data-tooltip="Previous turn" aria-label="Previous turn"><i class="fa-solid fa-chevron-left" inert></i></button>
   {{/if}}
-  <div class="ed-car-round" aria-label="Round {{round}}"><i class="fa-solid fa-chevron-right" inert></i><span>{{round}}</span></div>
+  <div class="ed-car-round"><small>Round</small>{{round}}</div>
   <ol class="ed-car-list">
     {{#each cards}}
     <li class="ed-car-item {{#if current}}current{{/if}} {{#if hero}}hero{{/if}} {{#if ally}}ally{{/if}} {{#if defeated}}defeated{{/if}} {{#if secret}}secret{{/if}}" data-combatant-id="{{id}}">
@@ -43,7 +43,7 @@
   </div>
   {{/if}}
   {{#if legend}}
-  <div class="ed-car-lm" data-for="{{legend.id}}" role="dialog" aria-label="Legendary Menu of {{legend.name}}">
+  <div class="encounter-deck ed-ui ed-car-lm" data-for="{{legend.id}}" role="dialog" aria-label="Legendary Menu of {{legend.name}}">
     <h3><i class="fa-solid fa-crown" inert></i> {{legend.name}}</h3>
     {{#if legend.legendary}}
     <div class="ed-lm-line">
@@ -73,12 +73,12 @@
     </div>
     {{/if}}
     {{#if legend.recharge.length}}
-    <div class="ed-lm-line ed-lm-recharge">
+    <div class="ed-lm-line">
       <span class="ed-lm-label"><i class="fa-solid fa-bolt" inert></i> Recharge</span>
     </div>
     <div class="ed-lm-abilities">
       {{#each legend.recharge}}
-      <span class="ed-lm-ability {{#if ready}}ready{{else}}spent{{/if}}">{{name}} <span class="ed-lm-cost">{{label}}</span> <span class="ed-lm-state">{{#if ready}}ready{{else}}spent{{/if}}</span></span>
+      <span class="ed-lm-ability {{#if ready}}ready{{else}}spent{{/if}}"><span>{{name}}</span> <span class="ed-lm-cost">{{label}}</span> <span class="ed-tag {{#if ready}}ed-ready{{else}}ed-plain{{/if}}">{{#if ready}}Ready{{else}}Spent{{/if}}</span></span>
       {{/each}}
       {{#unless legend.autoRecharge}}<span class="ed-lm-none">dnd5e's Auto-recharge is off: roll recharge yourself</span>{{/unless}}
     </div>

@@ -11,6 +11,7 @@ import { MODULE_ID, T } from "../constants";
 import { buildCards, canSeeCarousel, type Audience, type CombatantInput } from "../carousel-model";
 import { legendaryActions, legendaryMenu, legendaryOf, rechargeAbilities, resistanceOf } from "../legendary";
 import { setSetting, setting } from "../settings";
+import { ask } from "./dialogs";
 import { isMonster, showStatBlock } from "./statblocks";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -90,7 +91,7 @@ class Carousel extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "encounter-deck-carousel",
     tag: "section",
-    classes: ["encounter-deck", "ed-carousel"],
+    classes: ["encounter-deck", "ed-carousel", "themed", "theme-dark"],
     window: { frame: false, positioned: false },
     actions: {
       edPrevTurn: () => shownCombat()?.previousTurn(),
@@ -308,14 +309,13 @@ class Carousel extends HandlebarsApplicationMixin(ApplicationV2) {
  */
 export async function checkCarouselTakeover(): Promise<void> {
   if (!oldCarouselActive() || setting("carouselTakeoverAsked")) return;
-  const turnOff = await foundry.applications.api.DialogV2.confirm({
-    window: { title: "Encounter Deck" },
-    content: `<p>Carousel Combat Tracker is active. Encounter Deck now has its own carousel, and two would sit on top of each other.</p>
+  const turnOff = await ask({
+    title: "Two carousels",
+    text: `<p>Carousel Combat Tracker is active. Encounter Deck now has its own carousel, and two would sit on top of each other.</p>
       <p>Turn Carousel Combat Tracker off? Foundry reloads for everyone. Until then, the Encounter Deck carousel stays hidden. You won't be asked again.</p>`,
-    yes: { label: "Turn it off", icon: "fa-solid fa-power-off" },
-    no: { label: "Keep it" },
-    rejectClose: false,
-  }).catch(() => false);
+    yes: "Turn it off",
+    no: "Keep it",
+  });
   await setSetting("carouselTakeoverAsked", true);
   if (!turnOff) return;
   const config = game.settings.get("core", "moduleConfiguration") ?? {};
@@ -332,14 +332,13 @@ export async function checkAutoRecharge(): Promise<void> {
   let current: string;
   try { current = game.settings.get("dnd5e", "autoRecharge"); } catch { return; }
   if (current !== "no") return void setSetting("rechargeAsked", true);
-  const turnOn = await foundry.applications.api.DialogV2.confirm({
-    window: { title: "Encounter Deck" },
-    content: `<p>dnd5e can roll a monster's recharge (like a dragon's breath, 5–6) at the start of its turn, but that's switched off in this world.</p>
+  const turnOn = await ask({
+    title: "Auto-recharge",
+    text: `<p>dnd5e can roll a monster's recharge (like a dragon's breath, 5–6) at the start of its turn, but that's switched off in this world.</p>
       <p>Turn on dnd5e's Auto-recharge? Encounter Deck's Legendary Menu (hover a monster's legendary pips) then shows which abilities are ready. You won't be asked again.</p>`,
-    yes: { label: "Turn it on", icon: "fa-solid fa-bolt" },
-    no: { label: "Keep it off" },
-    rejectClose: false,
-  }).catch(() => false);
+    yes: "Turn it on",
+    no: "Keep it off",
+  });
   await setSetting("rechargeAsked", true);
   if (turnOn) await game.settings.set("dnd5e", "autoRecharge", "yes");
 }

@@ -1,0 +1,173 @@
+/* The Builder: a drawer that hangs off the left edge of the sidebar, or of the floating combat tracker while that's open. */
+
+:root { --ed-builder-width: 640px; --ed-handle-width: 34px; }
+
+#sidebar:has(> #encounter-deck-builder) { position: relative; }
+#combat-popout:has(> #encounter-deck-builder) { overflow: visible; }
+#encounter-deck-builder {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  height: 100%;
+  max-height: 100%;
+  width: var(--ed-builder-width);
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--ed-handle-width) minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "handle search head"
+    "handle search entries"
+    "handle results entries"
+    "handle results details";
+  border-radius: 14px 0 0 14px;
+  pointer-events: all;
+}
+#encounter-deck-builder.ed-hidden { display: none; }
+#encounter-deck-builder.collapsed {
+  /* Only as tall as the handle, so the empty space below it doesn't block what's underneath. */
+  height: auto;
+  max-height: 60%;
+  width: var(--ed-handle-width);
+  grid-template-columns: var(--ed-handle-width);
+  grid-template-areas: "handle" "handle" "handle" "handle";
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#encounter-deck-builder.collapsed > :not([data-application-part="handle"]) { display: none; }
+/* On the sidebar the Builder opens from its own tab, under the sidebar's tabs, so the drawer drops its handle column
+   and, while collapsed, isn't drawn at all. The pop-out tracker has no tab strip and keeps the handle. */
+#encounter-deck-builder.ed-tabbed > [data-application-part="handle"] { display: none; }
+#encounter-deck-builder.ed-tabbed:not(.collapsed) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-areas:
+    "search head"
+    "search entries"
+    "results entries"
+    "results details";
+}
+#encounter-deck-builder.ed-tabbed.collapsed { display: none; }
+#sidebar-tabs > menu > li.ed-builder-tab { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff26; }
+#sidebar-tabs > menu > li.ed-builder-tab[hidden] { display: none; }
+
+#encounter-deck-builder > [data-application-part="handle"] { grid-area: handle; display: flex; min-height: 0; }
+#encounter-deck-builder > [data-application-part="search"] { grid-area: search; padding: 10px 10px 0; }
+#encounter-deck-builder > [data-application-part="results"] { grid-area: results; display: flex; flex-direction: column; min-height: 0; padding: 0 0 4px; }
+/* The Encounter's side sits a shade darker, so the search reads as the shelf you take from. */
+#encounter-deck-builder > :is([data-application-part="head"], [data-application-part="entries"], [data-application-part="details"]) { background: #0000001f; border-left: 1px solid var(--ed-line); }
+#encounter-deck-builder > [data-application-part="head"] { grid-area: head; padding: 10px 12px 0; }
+#encounter-deck-builder > [data-application-part="entries"] { grid-area: entries; display: flex; flex-direction: column; min-height: 0; }
+#encounter-deck-builder > [data-application-part="details"] { grid-area: details; max-height: 40vh; overflow-y: auto; }
+.ed-builder [hidden] { display: none !important; }
+
+.ed-builder .ed-handle {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  width: var(--ed-handle-width);
+  height: 100%;
+  min-height: 0;
+  padding: 12px 0;
+  color: var(--ed-soft);
+  background: #00000029;
+  border: 0;
+  border-right: 1px solid var(--ed-line);
+  border-radius: 14px 0 0 14px;
+  box-shadow: none;
+}
+.ed-builder .ed-handle:hover { color: var(--ed-strong); background: #ffe9c614; }
+#encounter-deck-builder.collapsed .ed-handle {
+  /* As tall as its label; the drawer's own max-height caps a long Encounter name, which then ends in an ellipsis. */
+  height: auto;
+  max-height: 100%;
+  border-right: 0;
+}
+.ed-handle-label {
+  min-height: 0;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Search */
+.ed-search { display: grid; gap: 8px; }
+.ed-search-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.ed-search-grid .ed-wide { grid-column: 1 / -1; }
+.ed-cr-range { display: flex; align-items: center; gap: 6px; }
+.ed-builder .ed-search-grid select { padding: 6px 8px; }
+.ed-search-foot { display: flex; justify-content: space-between; gap: 4px; }
+
+.ed-results-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ed-results-count { margin: 0; padding: 8px 10px; font-size: 13px; color: var(--ed-soft); }
+.ed-results-count strong { color: var(--ed-strong); }
+.ed-results-wrap > .ed-note { padding: 10px; }
+.ed-results { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0 6px 6px; display: flex; flex-direction: column; gap: 2px; }
+.ed-results > .ed-note { padding: 4px; }
+.ed-result, .ed-entry { display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px; border-radius: 8px; }
+.ed-result { cursor: grab; }
+.ed-result:hover { background: var(--ed-raise); }
+.ed-result img, .ed-entry img { flex: none; width: 40px; height: 40px; object-fit: cover; object-position: top center; background: #0006; border: 0; border-radius: 6px; }
+.ed-result-text, .ed-entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.35; color: var(--ed-soft); }
+/* The Source drops to its own line when the two don't fit. */
+.ed-result-more { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; }
+.ed-result-pack { flex: none; }
+.ed-result-name, .ed-entry-name { font: 700 14px/1.3 var(--ed-body); color: var(--ed-strong); cursor: pointer; }
+.ed-result-name:hover, a.ed-entry-name:hover { color: var(--ed-gold); text-shadow: none; }
+.ed-entry-name { overflow-wrap: anywhere; }
+
+/* The open Encounter. Its name is the title, and you type straight into it. */
+.ed-name-row { display: flex; gap: 6px; align-items: center; }
+.ed-builder .ed-name { flex: 1; min-height: 38px; padding: 2px 8px; font: 700 24px/1.1 var(--ed-name); background-color: transparent; box-shadow: none; }
+.ed-builder .ed-name:hover { background-color: #0000002e; }
+.ed-builder .ed-name:focus { background-color: var(--ed-sink); }
+.ed-where { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 2px 8px 8px; font-size: 13px; color: var(--ed-soft); }
+.ed-action-row { display: flex; gap: 8px; padding-bottom: 10px; }
+.ed-action-row select { flex: 1; }
+.ed-action-row .ed-main { flex: 1.4; }
+
+.ed-meter { flex: none; margin: 0 12px 8px; padding: 8px 10px; background: var(--ed-raise); border-radius: 10px; box-shadow: inset 0 1px 0 #ffe9c61f; }
+.ed-meter-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.ed-meter-label { font: 700 17px/1.2 var(--ed-body); color: var(--own); }
+.ed-meter-bar { position: relative; height: 8px; margin: 8px 0 6px; background: #0000006b; border-radius: 4px; box-shadow: inset 0 1px 2px #000a; }
+.ed-meter-fill { position: absolute; inset: 0 auto 0 0; background: var(--own); border-radius: 4px; transition: width .2s ease; }
+.ed-meter-stop { position: absolute; inset: -3px auto; width: 2px; margin-left: -1px; background: var(--ed-strong); border-radius: 1px; }
+.ed-meter-party { margin: 0; font-size: 13px; line-height: 1.35; color: var(--ed-soft); }
+
+.ed-entries-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+/* Enemies above Allies, scrolling together under the meter. */
+.ed-sides { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 8px 8px; }
+.ed-side { flex: none; display: flex; flex-direction: column; border-radius: 10px; }
+/* The Enemies fill the free space, so the Allies sit at the bottom and a drop anywhere above them adds an enemy. */
+.ed-side-enemies { flex: 1 0 auto; }
+.ed-side-enemies > .ed-entries { flex: 1; }
+.ed-builder .ed-side-head { justify-content: flex-start; width: 100%; min-height: 32px; padding: 4px; color: var(--ed-soft); background: none; border: 0; border-radius: 7px; box-shadow: none; }
+.ed-builder .ed-side-head:hover { color: var(--ed-strong); background: var(--ed-raise); }
+.ed-side-head > i { width: 18px; }
+.ed-side-allies .ed-side-head > i { color: var(--ed-ally-text); }
+.ed-side-count { font-weight: 400; }
+.ed-adds-here { margin-left: auto; }
+.ed-side.target .ed-side-head { color: var(--ed-strong); }
+.ed-entries { min-height: 40px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ed-entry { background: var(--ed-raise); }
+.ed-side-allies .ed-entry img { box-shadow: 0 0 0 2px var(--ed-ally); }
+.ed-entry.swapping { background: var(--ed-picked); box-shadow: var(--ed-picked-ring); }
+.ed-entry-ghost { flex: none; width: 40px; text-align: center; font-size: 20px; color: var(--ed-soft); }
+.ed-qty { flex: none; display: flex; align-items: center; background: #0000003d; border-radius: 7px; }
+.ed-count { min-width: 20px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ed-strong); }
+.ed-entry-buttons { flex: none; display: flex; }
+.ed-builder .ed-entry-buttons button:not(:hover) { color: var(--ed-soft); }
+.ed-drop-hint { padding: 12px; text-align: center; border: 1px dashed var(--ed-edge); border-radius: 10px; }
+
+.ed-dropzone.ed-drop { background: var(--ed-picked); box-shadow: inset 0 0 0 2px var(--ed-amber); }
+/* An Encounter from the browser is being dragged over the drawer. */
+#encounter-deck-builder.ed-drop-encounter { outline: 2px dashed var(--ed-amber); outline-offset: -2px; }
+
+.ed-details { display: grid; gap: 8px; }
+.ed-details:not(:empty) { padding: 10px 12px; border-top: 1px solid var(--ed-line); }
+.ed-link-zone { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 2px 4px 2px 10px; font-size: 14px; border: 1px dashed var(--ed-edge); border-radius: 6px; }
+.ed-link-zone a { flex: 1; min-width: 0; color: var(--ed-strong); overflow-wrap: anywhere; cursor: pointer; }
+.ed-link-zone a:hover { color: var(--ed-gold); text-shadow: none; }
+.ed-details-foot { display: flex; justify-content: space-between; gap: 8px; }

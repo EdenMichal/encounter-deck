@@ -1,17 +1,19 @@
 <section class="ed-head-part">
   {{#if open}}
-  <header class="ed-details-head">
+  <header class="ed-name-row">
     <input type="text" name="name" value="{{name}}" class="ed-name" aria-label="Encounter name">
-    <select name="status" aria-label="Status">{{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-    <button type="button" class="icon fa-solid fa-play" data-action="edImport" data-tooltip="Import into the scene you're viewing" aria-label="Import"></button>
-    <button type="button" class="icon fa-solid fa-xmark" data-action="edCloseEncounter" data-tooltip="Close" aria-label="Close"></button>
+    <button type="button" class="ed-square ed-quiet" data-action="edCloseEncounter" data-tooltip="Close" aria-label="Close"><i class="fa-solid fa-xmark" inert></i></button>
   </header>
   <p class="ed-where">
-    {{#if library}}<span class="ed-badge">Master Copy</span>{{/if}}
-    <i class="fa-solid fa-folder" inert></i> {{where}}
-    {{#if copiedFrom}}· copied from {{copiedFrom}}{{/if}}
+    {{#if library}}<span class="ed-tag">Master Copy</span>{{/if}}
+    <span><i class="fa-solid fa-folder" inert></i> {{where}}</span>
+    {{#if copiedFrom}}<span>Copied from {{copiedFrom}}</span>{{/if}}
   </p>
+  <div class="ed-action-row">
+    <select name="status" aria-label="Status">{{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    <button type="button" class="ed-main" data-action="edImport" data-tooltip="Put these creatures on the scene you're viewing"><i class="fa-solid fa-play" inert></i> Import</button>
+  </div>
   {{else}}
-  <p class="ed-empty-note">Pick an Encounter in the Combat tab, or press + on a folder to start one.</p>
+  <p class="ed-note">Pick an Encounter in the Combat tab, or press + on a folder to start one.</p>
   {{/if}}
 </section>

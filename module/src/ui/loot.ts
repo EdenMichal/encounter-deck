@@ -18,6 +18,7 @@ import {
   type Coins, type LootItem,
 } from "../loot";
 import { folderById } from "../store";
+import { DIALOG, MAIN, PANE, field } from "./dialogs";
 
 const { DialogV2 } = foundry.applications.api;
 const esc = (s: string) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -62,10 +63,12 @@ function partyInventory(pcs: any[]): any | null {
 function takeOver(app: any, element: HTMLElement): void {
   const button = element.querySelector<HTMLElement>('[data-action="assignLoot"]');
   if (!button) return;
-  element.classList.add("ed-loot");
+  element.classList.remove("theme-light");
+  element.classList.add("ed-loot", ...PANE);
+  button.classList.add(MAIN);
   const pcs = lootPcs(app.combat);
   const party = partyInventory(pcs);
-  button.innerHTML = `<i class="fa-solid fa-hand-holding-heart" inert></i> <span>Distribute Loot</span>`;
+  button.innerHTML = `<span>Distribute Loot</span>`;
   button.dataset.tooltip = party ? `Put everything into ${party.name}` : "Choose who gets each item; coins are split evenly";
   if (!button.dataset.edLoot) {
     button.dataset.edLoot = "1";
@@ -85,7 +88,7 @@ function takeOver(app: any, element: HTMLElement): void {
   if (content && !content.querySelector(".ed-loot-note")) {
     const who = party ? `the party inventory, <strong>${esc(party.name)}</strong>` : pcs.length
       ? `the Present PCs (${pcs.map(a => esc(a.name)).join(", ")})` : "the PCs in the fight";
-    content.insertAdjacentHTML("afterbegin", `<p class="ed-loot-note"><i class="fa-solid fa-hand-holding-heart" inert></i> Encounter Deck gives this loot to ${who}.</p>`);
+    content.insertAdjacentHTML("afterbegin", `<p class="ed-loot-note">This loot goes to ${who}.</p>`);
   }
 }
 
@@ -145,21 +148,18 @@ async function pickWhoGetsWhat(loot: LootItem[], coins: Coins, pcs: any[]): Prom
   const { each, leftover } = splitCoins(coins, pcs.length);
   const options = (selected: string) => pcs.map(a => `<option value="${a.id}" ${a.id === selected ? "selected" : ""}>${esc(a.name)}</option>`).join("");
   const rows = loot.map((item, i) => `
-    <div class="form-group ed-loot-row">
-      <label><img src="${esc(item.img)}" alt=""> ${item.quantity > 1 ? `${item.quantity}× ` : ""}${esc(item.name)}</label>
-      <div class="form-fields"><select name="item${i}">${options(turns[item.key])}</select></div>
-    </div>`).join("");
+    <label class="ed-loot-row"><img src="${esc(item.img)}" alt=""><span>${item.quantity > 1 ? `${item.quantity}× ` : ""}${esc(item.name)}</span>
+      <select name="item${i}">${options(turns[item.key])}</select></label>`).join("");
   const coinRows = hasCoins(coins) ? `
-    <p class="ed-loot-coins">Coins: ${esc(coinText(coins))}${coinText(each) ? ` → <strong>${esc(coinText(each))}</strong> each` : ""}</p>
-    ${coinText(leftover) ? `<div class="form-group"><label>Leftover (${esc(coinText(leftover))}) to</label>
-      <div class="form-fields"><select name="leftover">${options(pcs[0].id)}</select></div></div>` : ""}` : "";
+    <p class="ed-loot-coins">Coins: ${esc(coinText(coins))}.${coinText(each) ? ` Each PC gets <strong>${esc(coinText(each))}</strong>.` : ""}</p>
+    ${coinText(leftover) ? field(`Who gets the leftover ${coinText(leftover)}`, `<select name="leftover">${options(pcs[0].id)}</select>`) : ""}` : "";
   const result = await DialogV2.prompt({
-    window: { title: "Distribute Loot", icon: "fa-solid fa-hand-holding-heart" },
-    classes: ["encounter-deck", "ed-loot-dialog"],
+    window: { title: "Distribute Loot" },
+    classes: DIALOG,
     position: { width: 520 },
     content: `<div class="ed-loot-pick">${rows || "<p>No items, only coins.</p>"}${coinRows}</div>`,
     ok: {
-      label: "Distribute", icon: "fa-solid fa-check",
+      label: "Distribute", icon: "", class: MAIN,
       callback: (_event: Event, button: HTMLButtonElement) => {
         const form = button.form!;
         const value = (name: string) => (form.elements.namedItem(name) as HTMLSelectElement | null)?.value ?? "";
@@ -191,7 +191,7 @@ async function give(actor: any, items: { item: LootItem; quantity: number }[], c
 async function announce(lines: string[]): Promise<void> {
   await CONFIG.ChatMessage.documentClass.create({
     speaker: { alias: "Encounter Deck" },
-    content: `<p><strong>Loot</strong></p><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`,
+    content: `<div class="encounter-deck ed-chat"><h4>Loot</h4><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`,
     flags: { [MODULE_ID]: { loot: true } },
   });
 }
