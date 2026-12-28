@@ -9,7 +9,7 @@
 import { CHANGED_HOOK, PARTY_BAR_HOOK, T } from "../constants";
 import { activeCampaign, campaignFlags, partyOf, togglePresent, type PartyMember } from "../campaigns";
 import {
-  CHECK_HANDLER, EMPTY_HINTS, SAVE_HANDLER, STATS, buildEntries, clampPosition, parseDc, parseRollChoice, partyState,
+  CHECK_HANDLER, EMPTY_HINTS, PARTY_BAR_SIZES, SAVE_HANDLER, STATS, buildEntries, clampPosition, parseDc, parseRollChoice, partyState,
   requestMessageData, rollGroups, spellDcOf, startPosition, statToggles, type MemberInput, type RollChoice,
 } from "../party-bar-model";
 import { setSetting, setting } from "../settings";
@@ -163,6 +163,7 @@ class PartyBar extends HandlebarsApplicationMixin(ApplicationV2) {
     this.element.classList.toggle("ed-hidden", !context.show);
     // Pinned, the bar stays solid; otherwise it fades with the rest of the UI until hovered.
     this.element.classList.toggle("faded-ui", !context.pinned);
+    this.element.classList.toggle("ed-pb-compact", setting("partyBarSize") !== "large");
     this.place();
   }
 
@@ -270,22 +271,29 @@ async function toggleInspiration(actor: any): Promise<void> {
   await actor.update({ "system.attributes.inspiration": !actor.system.attributes.inspiration });
 }
 
-/** The gear button: which stats the bar shows, for this client. */
+/** The gear button: which stats the bar shows and how big it is, for this client. */
 async function editStats(): Promise<void> {
   const current = statToggles(setting("partyBarStats"));
   const rows = STATS.map(s => `<label class="ed-check"><input type="checkbox" name="${s.key}" ${current[s.key] ? "checked" : ""}> ${esc(s.label)}</label>`).join("");
+  const sizes = Object.entries(PARTY_BAR_SIZES)
+    .map(([value, label]) => `<option value="${value}" ${value === setting("partyBarSize") ? "selected" : ""}>${label}</option>`).join("");
   const result = await DialogV2.prompt({
     window: { title: "Party Bar" },
     classes: DIALOG,
-    content: `<p>What each PC on the bar shows. Only you see this.</p><div class="ed-checks">${rows}</div>`,
+    content: `<p>What each PC on the bar shows. Only you see this.</p><div class="ed-checks">${rows}</div>
+      ${field("Size", `<select name="size">${sizes}</select>`)}`,
     ok: {
       label: "Save changes", icon: "", class: MAIN,
-      callback: (_event: Event, button: HTMLButtonElement) =>
-        Object.fromEntries(STATS.map(s => [s.key, !!(button.form!.elements.namedItem(s.key) as HTMLInputElement | null)?.checked])),
+      callback: (_event: Event, button: HTMLButtonElement) => ({
+        size: (button.form!.elements.namedItem("size") as HTMLSelectElement).value,
+        stats: Object.fromEntries(STATS.map(s => [s.key, !!(button.form!.elements.namedItem(s.key) as HTMLInputElement | null)?.checked])),
+      }),
     },
     rejectClose: false,
   }).catch(() => null);
-  if (result) await setSetting("partyBarStats", result);
+  if (!result) return;
+  await setSetting("partyBarStats", result.stats);
+  await setSetting("partyBarSize", result.size);
 }
 
 /** The roll's title, as dnd5e words it ("Wisdom (Perception) Check", "Dexterity Saving Throw"). */

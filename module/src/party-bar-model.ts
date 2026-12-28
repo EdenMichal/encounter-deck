@@ -22,6 +22,9 @@ export const STATS: { key: StatKey; label: string }[] = [
   { key: "inspiration", label: "Inspiration" },
 ];
 
+/** How big the bar is, picked per client: the settings' choices. Large is the original size. */
+export const PARTY_BAR_SIZES = { compact: "Compact", large: "Large" };
+
 /** The saved setting, with anything missing (a stat added later) switched on. */
 export function statToggles(saved: unknown): StatToggles {
   const own = saved && typeof saved === "object" ? (saved as Record<string, unknown>) : {};

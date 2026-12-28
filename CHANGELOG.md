@@ -2,6 +2,10 @@
 
 What each version of Encounter Deck added, newest first.
 
+## Unreleased
+
+- **Smaller Party Bar:** the bar is about a fifth smaller, so a laptop keeps more of the map. To get the old size back, click its gear button and set **Size** to **Large**. Each computer has its own setting, which is in the module settings too.
+
 ## v1.4.1
 
 - **Open folders are yellow:** in the encounter browser, an open folder's icon and name turn yellow. Closed ones stay cream.
