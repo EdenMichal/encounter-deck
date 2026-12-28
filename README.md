@@ -18,7 +18,7 @@ From a real campaign, so you can see what it looks like at the table.
 
 | The Builder and the encounter browser | A fight: Carousel, tracker and Stat Block |
 | :---: | :---: |
-| <img src="docs/screenshots/builder.png" alt="The Builder beside the encounter browser in the Combat tab" width="400"> | <img src="docs/screenshots/fight.png" alt="A running fight: the Carousel across the top, the tracker with the fight's Encounter row, and a monster's Stat Block" width="400"> |
+| <img src="docs/screenshots/builder.png" alt="The Builder beside the encounter browser in the Combat tab" width="400"> | <img src="docs/screenshots/fight.png" alt="A running fight: the Carousel across the top, the tracker with the fight's Encounter row, a monster's Stat Block and the Party Bar" width="400"> |
 
 ## What it does
 

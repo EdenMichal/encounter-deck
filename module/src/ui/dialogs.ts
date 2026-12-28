@@ -36,14 +36,14 @@ interface Question {
   risky?: boolean;
 }
 
-/** Ask a yes or no question. Focus starts on No, so a stray Enter changes nothing. */
+/** Ask a yes or no question. Focus starts on No, so a stray Enter changes nothing. When Yes deletes, No is the amber one. */
 export async function ask({ title, text, yes, no, risky = false }: Question): Promise<boolean> {
   return (await DialogV2.confirm({
     classes: DIALOG,
     window: { title },
     content: text,
     yes: { label: yes, icon: "", class: risky ? RISKY : MAIN },
-    no: { label: no, icon: "" },
+    no: { label: no, icon: "", ...(risky ? { class: MAIN } : {}) },
     rejectClose: false,
   }).catch(() => false)) === true;
 }

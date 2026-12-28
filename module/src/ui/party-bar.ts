@@ -14,6 +14,7 @@ import {
 } from "../party-bar-model";
 import { setSetting, setting } from "../settings";
 import { DIALOG, MAIN, PANE, ask, field } from "./dialogs";
+import { lookMenu } from "./menu";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const esc = (s: string) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -198,7 +199,7 @@ class PartyBar extends HandlebarsApplicationMixin(ApplicationV2) {
       event.dataTransfer.setData("text/plain", JSON.stringify(actor.toDragData()));
       event.dataTransfer.effectAllowed = "copy";
     });
-    new foundry.applications.ux.ContextMenu.implementation(el, ".ed-pb-member", this.memberMenu(), { jQuery: false, fixed: true });
+    lookMenu(el, ".ed-pb-member", this.memberMenu());
   }
 
   memberMenu(): any[] {

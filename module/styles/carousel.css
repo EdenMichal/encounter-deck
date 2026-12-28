@@ -18,6 +18,9 @@
   color: var(--ed-text);
   font: 400 13px/1.4 var(--ed-body);
 }
+/* With the sidebar open, its buttons start 348px from the right edge. The middle column is 60% of the interface, so
+   this is the widest the Carousel can be, centred, and still end 8px before them. */
+body:not(.hide-ui):has(#sidebar-content.expanded) #encounter-deck-carousel { max-width: min(100% - 64px, 100% / .6 - 712px); }
 #encounter-deck-carousel.ed-hidden { display: none; }
 /*
  * On the table display, Monk's Common Display hides everything in #ui-top but its own short list, which took the

@@ -18,6 +18,7 @@ import { coreRenderOptions } from "../tracker-render";
 import { browserContext, type BrowserUi } from "./browser-model";
 import { builder, openBuilder } from "./builder";
 import { DIALOG, MAIN, RISKY, askName, confirmDelete, field } from "./dialogs";
+import { lookMenu } from "./menu";
 import { isMonster, showStatBlock } from "./statblocks";
 
 const { DialogV2 } = foundry.applications.api;
@@ -250,10 +251,8 @@ export function createCombatTab(Base: any) {
         this.#renderQuery();
       });
       this.bindDragDrop(el);
-      const menu = (selector: string, items: any[]) =>
-        new foundry.applications.ux.ContextMenu.implementation(el, selector, items, { jQuery: false, fixed: true });
-      menu(".ed-row", this.rowMenu());
-      menu(".ed-folder-head", this.folderMenu());
+      lookMenu(el, ".ed-row", this.rowMenu());
+      lookMenu(el, ".ed-folder-head", this.folderMenu());
     }
 
     _onClose(options: any) {

@@ -1,4 +1,4 @@
-/* Every dialog, the Sources window, Distribute Loot, and the cards the module posts in chat. */
+/* Every dialog and right-click menu, the Sources window, Distribute Loot, and the cards the module posts in chat. */
 
 .application.ed-dialog {
   > .window-content { padding: 0; }
@@ -75,3 +75,9 @@
 .ed-chat ul { list-style: none; margin: 0; padding: 0; }
 .ed-chat li { margin: 0; padding: 4px 0; }
 .ed-chat li + li { border-top: 1px solid var(--ed-line); }
+
+/* Right-click menus. They open over a pane, so they're solid. */
+#context-menu.ed-menu { min-width: 190px; padding: 4px; background: var(--ed-solid); border: 0; border-radius: 10px; color: var(--ed-text); box-shadow: var(--ed-rim), 0 12px 32px #000a; font: 400 14px/1.25 var(--ed-body); }
+#context-menu.ed-menu li.context-item { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 0; border-radius: 6px; font-size: 14px; line-height: 1.25; }
+#context-menu.ed-menu li.context-item > i { flex: none; margin: 0; color: var(--ed-soft); }
+#context-menu.ed-menu li.context-item:hover { background: #ffe9c61f; color: var(--ed-strong); text-shadow: none; }

@@ -42,6 +42,9 @@ a.ed-fight-name:hover { color: var(--ed-gold); text-shadow: none; }
 }
 .encounter-deck-tab .combatant-controls > .combatant-control { flex: 0 0 20px; width: 20px; height: 28px; padding: 0; }
 
+/* Hidden or defeated: Foundry fades the picture and strikes out a defeated name, which is enough. The words stay readable. */
+.encounter-deck-tab .combat-tracker .combatant:is(.hide, .defeated), .encounter-deck-tab .combat-tracker .combatant.defeated .name { color: var(--ed-soft); }
+
 /* Whose turn it is. */
 .encounter-deck-tab .combat-tracker .combatant.active { background: var(--ed-picked); border-color: transparent; border-radius: 8px; outline: 0; box-shadow: var(--ed-picked-ring); }
 .encounter-deck-tab .combat-tracker .combatant.active:not(.combatant-group)::before { border: 0; }
