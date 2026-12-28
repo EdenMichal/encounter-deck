@@ -33,7 +33,8 @@ a.ed-fight-name:hover { color: var(--ed-gold); text-shadow: none; }
   height: auto;
   > .token-image { grid-area: art; align-self: start; width: 44px; height: 44px; object-fit: cover; object-position: top center; }
   > .token-name { display: contents; }
-  > .token-name > .name { grid-area: name; font: 700 14px/1.25 var(--ed-body); white-space: normal; overflow-wrap: anywhere; }
+  /* Whole pixels, so the numbers below sit in the middle of their boxes on every row. */
+  > .token-name > .name { grid-area: name; font: 700 14px/18px var(--ed-body); white-space: normal; overflow-wrap: anywhere; }
   > .token-name > .combatant-controls { grid-area: controls; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0; }
   .token-effects { flex: 1; min-width: 0; margin-left: 4px; }
   > .ed-stats { grid-area: stats; }
@@ -52,12 +53,14 @@ a.ed-fight-name:hover { color: var(--ed-gold); text-shadow: none; }
 .encounter-deck-tab .combatant-group .group-header { color: inherit; }
 .encounter-deck-tab .combatant-group .group-header :is(.group-numbers, .subtitle, small) { font-size: 13px; color: var(--ed-soft); }
 
-.ed-stats { display: flex; align-items: center; gap: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.ed-ac { display: inline-flex; align-items: center; gap: 3px; min-width: 32px; font-weight: 700; color: var(--ed-gold); }
+/* The font's digits sit half a pixel high in their line. The pixel of padding puts them in the middle of the HP box,
+   with AC and the maximum on the same baseline. */
+.ed-stats { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.ed-ac { display: inline-flex; align-items: center; gap: 3px; min-width: 32px; padding-top: 1px; font-weight: 700; color: var(--ed-gold); }
 .ed-ac i { font-size: 11px; }
 .ed-hp { display: inline-flex; align-items: center; color: var(--ed-soft); }
-.encounter-deck-tab .ed-hp-input { width: 34px; height: 28px; min-height: 0; padding: 0 4px; text-align: right; font: 700 13px/1 var(--ed-body); color: var(--ed-strong); background: var(--ed-sink); border: 1px solid transparent; border-radius: 6px; box-shadow: inset 0 1px 3px #0007; }
-.ed-hp-max { padding-left: 2px; }
+.encounter-deck-tab .ed-hp-input { width: 34px; height: 28px; min-height: 0; padding: 1px 0 0; text-align: center; font: 700 13px/1 var(--ed-body); color: var(--ed-strong); background: var(--ed-sink); border: 1px solid transparent; border-radius: 6px; box-shadow: inset 0 1px 3px #0007; }
+.ed-hp-max { padding: 1px 0 0 2px; }
 .encounter-deck-tab .ed-hp.bloodied .ed-hp-input { color: var(--ed-high); }
 .encounter-deck-tab .ed-hp.down .ed-hp-input { color: var(--ed-over); }
 .encounter-deck-tab .ed-sb-button { flex: none; width: 24px; height: 28px; min-height: 0; padding: 0; }
