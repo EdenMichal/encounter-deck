@@ -2,6 +2,10 @@
 
 What each version of Encounter Deck added, newest first.
 
+## v1.4.1
+
+- **Open folders are yellow:** in the encounter browser, an open folder's icon and name turn yellow. Closed ones stay cream.
+
 ## v1.4.0
 
 - **New look:** every screen is now warm black and amber, with frosted glass where a window or bar floats over the scene. It stays dark whatever Foundry's theme is. The colours that mean something are still there, tuned for the dark: gold for Heroes, blue for Allies, green to red for difficulty and HP.

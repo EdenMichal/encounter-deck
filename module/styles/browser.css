@@ -77,11 +77,12 @@
 .ed-folder-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .ed-root > .ed-folder-head { padding-left: 2px; }
 .ed-root > .ed-folder-head > .ed-folder-name { font: 700 20px/1.1 var(--ed-name); color: var(--ed-strong); }
-.ed-root > .ed-folder-head > i { color: var(--ed-gold); }
-.ed-root > .ed-folder-head > .ed-folder-caret { width: 12px; font-size: 11px; color: var(--ed-soft); }
+.ed-root > .ed-folder-head > .ed-folder-caret { width: 12px; font-size: 11px; }
 .ed-folder-controls { flex: none; display: flex; gap: 2px; }
 /* A Campaign's Completed folder: quieter than the folders still in play. */
 .ed-completed-folder > .ed-folder-head > .ed-folder-name { font-weight: 400; color: var(--ed-soft); }
+/* Gold means open, on every kind of folder. */
+.ed-folder:not(.collapsed) > .ed-folder-head > :is(i, .ed-folder-name) { color: var(--ed-gold); }
 
 .ed-folder-body { list-style: none; margin: 4px 0 0; padding: 0 0 0 8px; display: flex; flex-direction: column; gap: 6px; }
 .ed-root > .ed-folder-body { padding-left: 0; }
