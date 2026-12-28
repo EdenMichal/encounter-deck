@@ -34,7 +34,8 @@
 
   /* The glass. --ed-dim follows the brightness of the scene (glass.ts). */
   --ed-rim: inset 0 1px 0 #ffe9c680, inset 1px 0 0 #ffe9c61f, inset -1px 0 0 #ffe9c614, inset 0 -1px 0 #ffe9c626;
-  --ed-glass: linear-gradient(160deg, #ffe2b824, #ffe2b808 36%, #ffe2b805 70%, #ffe2b817), #140f12b8;
+  --ed-lean: 160deg;
+  --ed-glass: linear-gradient(var(--ed-lean), #ffe2b824, #ffe2b808 36%, #ffe2b805 70%, #ffe2b817), #140f12b8;
   --ed-frost: blur(24px) saturate(150%) brightness(var(--ed-dim, .6));
 
   --ed-body: var(--font-sans, "Signika", sans-serif);
@@ -43,12 +44,12 @@
 
 /* The Frosted glass setting is off, or the device asks for less see-through. */
 .ed-solid :is(.encounter-deck, .encounter-deck-tab) {
-  --ed-glass: linear-gradient(160deg, #ffe2b814, #ffe2b805 40%), #1b1618;
+  --ed-glass: linear-gradient(var(--ed-lean), #ffe2b814, #ffe2b805 40%), #1b1618;
   --ed-frost: none;
 }
 @media (prefers-reduced-transparency: reduce) {
   :is(.encounter-deck, .encounter-deck-tab) {
-    --ed-glass: linear-gradient(160deg, #ffe2b814, #ffe2b805 40%), #1b1618;
+    --ed-glass: linear-gradient(var(--ed-lean), #ffe2b814, #ffe2b805 40%), #1b1618;
     --ed-frost: none;
   }
 }
@@ -91,6 +92,38 @@
 .application.encounter-deck:is(.ed-dialog, .ed-sources-app, .ed-loot) { border-radius: 14px; }
 .encounter-deck-tab:not(#combat-popout) { border-radius: 14px 0 0 14px; }
 #combat-popout.encounter-deck-tab { border-radius: 14px; }
+/* The Builder lets things hang out of the window, so its title bar has to round its own corners. */
+#combat-popout.encounter-deck-tab > .window-header { border-top-left-radius: inherit; border-top-right-radius: inherit; }
+#combat-popout.encounter-deck-tab.minimized > .window-header { border-radius: inherit; }
+
+/* The Builder and the pop-out read as one shape: square corners where they touch, and no rim or shadow along the join. */
+#combat-popout.minimized > #encounter-deck-builder { display: none; }
+#combat-popout.encounter-deck-tab:not(.minimized):has(> #encounter-deck-builder:not(.ed-hidden)) {
+  &, &::before { border-top-left-radius: 0; }
+  &::before { box-shadow: inset 0 1px 0 #ffe9c680, inset -1px 0 0 #ffe9c614, inset 0 -1px 0 #ffe9c626, 0 18px 46px #000a; }
+  &:has(> #encounter-deck-builder:not(.collapsed)) { &, &::before { border-bottom-left-radius: 0; } }
+  > #encounter-deck-builder:not(.collapsed), > #encounter-deck-builder.collapsed .ed-handle {
+    box-shadow: inset 0 1px 0 #ffe9c680, inset 1px 0 0 #ffe9c61f, inset 0 -1px 0 #ffe9c626, 0 18px 46px #000a;
+    /* The shadow may go round the pop-out, never over it. */
+    clip-path: polygon(-80px -80px, calc(100% + 80px) -80px, calc(100% + 80px) 0, 100% 0, 100% 100%, calc(100% + var(--ed-under, 0px)) 100%, calc(100% + var(--ed-under, 0px)) calc(100% + 80px), -80px calc(100% + 80px));
+  }
+  > #encounter-deck-builder:not(.collapsed) { --ed-under: 80px; }
+  /* Mirrored, so the light of both is brightest where they meet. The button gets a window-sized gradient, not a tiny one. */
+  > #encounter-deck-builder { --ed-lean: 200deg; }
+  > #encounter-deck-builder.collapsed .ed-handle { background-size: 300px 620px !important; background-position: 100% 0 !important; }
+  /* With the Builder closed, the pop-out's own left edge starts under the button. */
+  > #encounter-deck-builder.collapsed { anchor-name: --ed-builder; }
+  &:has(> #encounter-deck-builder.collapsed)::after {
+    content: "";
+    position: absolute;
+    top: anchor(--ed-builder bottom);
+    bottom: 14px;
+    left: 0;
+    width: 1px;
+    background: #ffe9c61f;
+    pointer-events: none;
+  }
+}
 
 :is(.application.encounter-deck:is(.ed-dialog, .ed-sources-app, .ed-loot), #combat-popout.encounter-deck-tab) {
   > .window-header {
