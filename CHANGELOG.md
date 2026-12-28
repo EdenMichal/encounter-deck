@@ -2,9 +2,9 @@
 
 What each version of Encounter Deck added, newest first.
 
-## Unreleased
+## v1.4.0
 
-- **New look:** every Encounter Deck screen now matches Puzzle Deck: warm black and amber, with frosted glass where a window or bar floats over the scene. It stays dark whatever Foundry's theme is. The colours that mean something are still there, tuned for the dark: gold for Heroes, blue for Allies, green to red for difficulty and HP.
+- **New look:** every screen is now warm black and amber, with frosted glass where a window or bar floats over the scene. It stays dark whatever Foundry's theme is. The colours that mean something are still there, tuned for the dark: gold for Heroes, blue for Allies, green to red for difficulty and HP.
   - The glass gets darker over a bright scene, so text stays readable. If Foundry feels slow, turn off **Frosted glass** in the module settings. Each computer has its own setting, and a computer set to reduce transparency gets the solid look without it.
   - Text is larger, long names wrap in the lists, and buttons and fields are easier to hit.
   - **Carousel and tracker:** a defeated or hidden creature's picture fades, but its name and numbers stay readable. On a laptop-sized screen, the Carousel no longer runs under the open sidebar's buttons.

@@ -10,11 +10,11 @@ It needs Foundry VTT v14 and dnd5e 5.3 or later. To install it, paste this manif
 https://github.com/EdenMichal/encounter-deck/releases/latest/download/module.json
 ```
 
-This is v1.3, and the [changelog](CHANGELOG.md) lists what each version added.
+This is v1.4, and the [changelog](CHANGELOG.md) lists what each version added.
 
 ## Screenshots
 
-From a real campaign, so you can see what it looks like at the table.
+From a made-up test campaign.
 
 | The Builder and the encounter browser | A fight: Carousel, tracker and Stat Block |
 | :---: | :---: |
