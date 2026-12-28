@@ -2,7 +2,7 @@
 
 What each version of Encounter Deck added, newest first.
 
-## Unreleased
+## v1.4.1
 
 - **Open folders are yellow:** in the encounter browser, an open folder's icon and name turn yellow. Closed ones stay cream.
 
