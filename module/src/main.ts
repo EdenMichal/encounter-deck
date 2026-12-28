@@ -1,5 +1,6 @@
 import { CHANGED_HOOK, MODULE_ID } from "./constants";
 import { preventTokenlessDuplicates } from "./combatants";
+import { registerGlass } from "./glass";
 import { registerSettings } from "./settings";
 import { ensureStorage, watchChanges } from "./store";
 import { createCombatTab } from "./ui/combat-tab";
@@ -14,6 +15,7 @@ import { checkMonkBar, registerRollRequests, startPartyBar } from "./ui/party-ba
 
 Hooks.once("init", () => {
   registerSettings();
+  registerGlass();
   // Every client: a player's own client runs the handler when they press Roll on a Party Bar request.
   registerRollRequests();
   // Subclass whatever the Combat tab is (dnd5e's CombatTracker5e), so ui.combat stays a real tracker.

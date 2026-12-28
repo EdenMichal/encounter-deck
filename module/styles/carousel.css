@@ -1,0 +1,165 @@
+/* The Carousel: square portrait cards hanging from the top edge, centred over the canvas. Only the cards and buttons
+   take clicks. The art, the tokens and the gold Hero trim are drawn as they are. */
+
+#ui-top:has(> #encounter-deck-carousel) { position: relative; }
+#encounter-deck-carousel {
+  --ed-card-w: 80px;
+  --ed-card-h: 120px;
+  /* Small pieces that sit on a portrait. */
+  --ed-chip: #171214e6;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  /* The middle column runs under the sidebar's tab strip on the right; stay clear of it. */
+  max-width: calc(100% - 64px);
+  pointer-events: none;
+  color: var(--ed-text);
+  font: 400 13px/1.4 var(--ed-body);
+}
+#encounter-deck-carousel.ed-hidden { display: none; }
+/*
+ * On the table display, Monk's Common Display hides everything in #ui-top but its own short list, which took the
+ * Carousel with it. The two :not(#id)s only add weight, so this outranks that rule.
+ */
+body.hide-ui #ui-middle #ui-top > #encounter-deck-carousel:not(.ed-hidden):not(#loading):not(#combat-dock) { display: block !important; }
+/* There the Carousel takes the place of Monk's popped-out tracker, which shows only the current turn. */
+body.hide-ui.ed-table-carousel #combat-popout { display: none !important; }
+
+.ed-car-strip { display: flex; align-items: flex-start; gap: 8px; }
+/* The round and the GM's turn arrows: small pieces of glass beside the cards. */
+.ed-car-nav, .ed-car-round { flex: none; margin: 38px 0 0; border-radius: 10px; box-shadow: var(--ed-rim), 0 4px 14px #0008; }
+.ed-car-nav { pointer-events: all; width: 34px; height: 44px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
+.ed-car-nav:hover { color: var(--ed-gold); }
+.ed-car-round { min-width: 34px; height: 44px; padding: 5px 6px 0; box-sizing: border-box; text-align: center; font: 700 18px/1 var(--ed-body); color: var(--ed-strong); }
+.ed-car-round small { display: block; font: 700 12px/1.1 var(--ed-body); color: var(--ed-soft); }
+
+.ed-car-list {
+  /* A long fight scrolls sideways (the wheel works too), keeping the current card in view. */
+  position: relative;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  pointer-events: all;
+}
+.ed-car-list::-webkit-scrollbar { display: none; }
+.ed-car-item { flex: none; margin: 0; display: flex; flex-direction: column; align-items: center; }
+.ed-car-card {
+  pointer-events: all;
+  position: relative;
+  width: var(--ed-card-w);
+  height: var(--ed-card-h);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #211b1d;
+  border: 1px solid #0d0a0b;
+  border-top-width: 0;
+  box-shadow: 0 3px 10px #0009;
+  cursor: pointer;
+  transition: width .2s ease, height .2s ease;
+}
+.ed-car-item.current .ed-car-card { width: calc(var(--ed-card-w) * 1.2); height: calc(var(--ed-card-h) * 1.2); border-color: #ffd79b; box-shadow: 0 3px 10px #0009, 0 0 18px #ee9b3a66; }
+.ed-car-item.defeated .ed-car-card { opacity: .6; }
+.ed-car-item.secret .ed-car-card { opacity: .5; outline: 1px dashed #fff9; outline-offset: -1px; }
+.ed-car-card img { border: none; }
+.ed-car-portrait { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.ed-car-init, .ed-car-ac, .ed-car-more { display: flex; align-items: center; justify-content: center; box-sizing: border-box; font: 700 13px/1 var(--ed-body); background: var(--ed-chip); border: 0; border-radius: 5px; }
+.ed-car-init { position: absolute; top: 3px; left: 3px; min-width: 24px; height: 24px; padding: 0 4px; color: var(--ed-strong); box-shadow: inset 0 0 0 1px #f0c56b99; }
+/* Armor Class in the top-right corner, in gold. */
+.ed-car-ac { position: absolute; top: 3px; right: 3px; gap: 3px; height: 24px; padding: 0 5px; color: var(--ed-gold); }
+.ed-car-ac i { font-size: 11px; }
+/* Statuses and conditions: just the icons, down the left edge under the initiative. */
+.ed-car-statuses { list-style: none; margin: 0; padding: 0; position: absolute; top: 4px; left: 4px; display: flex; flex-direction: column; gap: 3px; }
+.ed-car-init ~ .ed-car-statuses { top: 31px; }
+.ed-car-statuses li { margin: 0; display: flex; align-items: center; }
+.ed-car-statuses img { width: 18px; height: 18px; object-fit: contain; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000); }
+/* Foundry's and dnd5e's condition icons are single-colour SVGs: draw them white, with a dark edge so they read on any portrait. */
+.ed-car-statuses img.svg { filter: brightness(0) invert(1) drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000); }
+/* More than fit: a small button that opens the full list under the card. */
+.ed-car-more { pointer-events: all; width: 26px; height: 20px; min-height: 0; margin: 0; padding: 0; color: var(--ed-strong); box-shadow: inset 0 0 0 1px #f0c56b99; cursor: pointer; }
+.ed-car-more:hover { color: var(--ed-on-amber); background: var(--ed-gold); }
+.ed-car-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 18px 4px 8px;
+  font: 700 17px/1.05 var(--ed-name);
+  text-align: center;
+  color: var(--ed-strong);
+  text-shadow: 0 0 3px #000, 0 0 2px #000;
+  background: linear-gradient(#17121400, #171214d9 45%);
+}
+.ed-car-dead { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #00000080; }
+.ed-car-dead img { width: 36px; height: 36px; filter: brightness(0) invert(1); }
+/* Bloodied (what players see for a monster at half HP or less): a red glow rising from the bottom edge, pulsing. */
+.ed-car-bloodied { position: absolute; inset: 50% 0 0; background: linear-gradient(to top, #d21414e6, #d2141459 45%, #d2141400); pointer-events: none; animation: ed-bloodied-pulse 1.6s ease-in-out infinite alternate; }
+@keyframes ed-bloodied-pulse { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ed-car-bloodied { animation: none; opacity: .8; } }
+.ed-car-bar { position: absolute; inset: auto 0 0; height: 5px; background: #0009; }
+.ed-car-bar > span { display: block; height: 100%; background: var(--ed-hp); }
+.ed-car-bar > span.low { background: var(--ed-hp-low); }
+/* The hero trim, drawn larger than the card and cut to its width so the centrepiece reads at table distance. */
+.ed-car-trim { position: relative; z-index: 1; width: var(--ed-card-w); margin-top: -7px; overflow: hidden; display: flex; justify-content: center; pointer-events: none; }
+.ed-car-item.current .ed-car-trim { width: calc(var(--ed-card-w) * 1.2); }
+.ed-car-trim img { flex: none; width: 175%; max-width: none; border: none; }
+/* An Ally: a monster on the party's side, edged and tagged in the ally colour so the table can tell it from a foe. */
+.ed-car-item.ally .ed-car-card { border: 2px solid var(--ed-ally); border-top-width: 0; }
+.ed-car-ally { position: relative; z-index: 1; margin-top: -2px; padding: 1px 8px; font-size: 12px; line-height: 16px; color: #06212d; background: var(--ed-ally); border-radius: 0 0 6px 6px; box-shadow: 0 2px 4px #0007; }
+.ed-car-hp { margin-top: 2px; padding: 0 6px; font: 700 13px/18px var(--ed-body); font-variant-numeric: tabular-nums; color: var(--ed-strong); background: var(--ed-chip); border-radius: 5px; }
+
+/* Uses left, under a legendary monster's card (GM only): gold dots for actions, small shields for resistances. Hovering
+   them opens the Legendary Menu. */
+.ed-car-legend { pointer-events: all; width: max-content; margin: 2px auto 0; padding: 4px 6px; display: grid; gap: 4px; background: var(--ed-chip); border-radius: 5px; cursor: pointer; }
+.ed-car-legend:hover { box-shadow: inset 0 0 0 1px var(--ed-gold); }
+.ed-car-legendary, .ed-car-resistance, .ed-lm-pips, .ed-lm-shields { display: flex; gap: 3px; justify-content: center; }
+:is(.ed-car-legendary, .ed-lm-pips, .ed-car-resistance, .ed-lm-shields) i { width: 9px; height: 9px; box-sizing: border-box; border: 1px solid var(--ed-gold); border-radius: 50%; }
+:is(.ed-car-resistance, .ed-lm-shields) i { height: 10px; border-radius: 2px 2px 50% 50% / 2px 2px 60% 60%; }
+:is(.ed-car-legendary, .ed-lm-pips, .ed-car-resistance, .ed-lm-shields) i.on { background: var(--ed-gold); }
+
+.ed-car-popover { position: absolute; z-index: 5; pointer-events: all; min-width: 160px; max-width: 240px; padding: 10px 12px; box-sizing: border-box; border-radius: 14px; }
+.ed-car-popover ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.ed-car-popover li { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ed-car-popover img { flex: none; width: 20px; height: 20px; object-fit: contain; border: none; }
+.ed-car-popover img.svg { filter: brightness(0) invert(1); }
+:is(.ed-car-popover, .ed-car-lm) h3 { margin: 0 0 8px; padding: 0; border: 0; font: 700 20px/1.05 var(--ed-name); color: var(--ed-strong); }
+
+/* The Legendary Menu: a small GM-only window under a monster's pips while they (or it) are hovered. It sits on the
+   page's top layer, above every window. */
+.ed-car-lm {
+  position: fixed;
+  z-index: calc(var(--z-index-tooltip, 9999) - 1);
+  pointer-events: all;
+  width: max-content;
+  min-width: 240px;
+  max-width: 320px;
+  padding: 10px 12px 12px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 6px;
+  border-radius: 14px;
+  h3 { margin: 0; }
+  h3 i { font-size: 14px; color: var(--ed-gold); }
+}
+.ed-lm-line { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ed-lm-line ~ .ed-lm-line { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--ed-line); }
+.ed-lm-label { flex: 1; font-weight: 700; color: var(--ed-strong); }
+.ed-lm-label i { color: var(--ed-gold); }
+.ed-lm-count { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+.ed-lm-actions, .ed-lm-abilities { display: grid; gap: 4px; }
+.ed-car-lm .ed-lm-actions button { justify-content: flex-start; width: 100%; padding: 4px 10px 4px 5px; text-align: left; }
+.ed-lm-actions button span:first-of-type { flex: 1; }
+.ed-lm-actions button img { flex: none; width: 24px; height: 24px; border: none; border-radius: 5px; object-fit: cover; }
+/* Too costly: greyed out, but still hoverable so its description shows. */
+.ed-car-lm .ed-lm-actions button.ed-lm-spent { opacity: .45; cursor: default; background: none; }
+.ed-lm-cost { font: 400 13px/1.3 var(--ed-body); color: var(--ed-gold); }
+.ed-lm-none { margin: 0; font-size: 13px; color: var(--ed-soft); }
+.ed-lm-ability { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 13px; background: var(--ed-raise); border-radius: 8px; }
+.ed-lm-ability .ed-tag { margin-left: auto; }
+.ed-lm-ability.spent > :first-child { color: var(--ed-soft); }

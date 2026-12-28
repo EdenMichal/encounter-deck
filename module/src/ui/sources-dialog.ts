@@ -5,6 +5,7 @@
  */
 import { T } from "../constants";
 import { sourceGroups, type PackSummary } from "../source-list";
+import { PANE } from "./dialogs";
 import { openDnd5eSourcesConfig, packSummaries, setSources, sourceConfig } from "../sources";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -25,9 +26,9 @@ export function refreshSourcesDialog(): void {
 class SourcesDialog extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "encounter-deck-sources",
-    classes: ["encounter-deck", "ed-sources-app"],
+    classes: [...PANE, "ed-sources-app"],
     window: { title: "Sources", icon: "fa-solid fa-book-open-reader", resizable: true },
-    position: { width: 400, height: "auto" as const },
+    position: { width: 460, height: "auto" as const },
     actions: {
       edAllCompendiums: () => openDnd5eSourcesConfig(),
     },

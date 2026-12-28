@@ -1,0 +1,111 @@
+/* Buttons, fields and small pieces, the same on every screen. `ed-ui` marks the screens this module draws itself.
+   The generic rules weigh nothing (:where), so a screen's own rule always wins. */
+
+.ed-ui { font: 400 14px/1.4 var(--ed-body); }
+
+:where(.ed-ui button:not(.header-control, .icon)), .ed-show-browser {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: 700 14px/1.2 var(--ed-body);
+  color: var(--ed-text);
+  text-shadow: none;
+  cursor: pointer;
+  background: #ffe9c60f;
+  border: 1px solid var(--ed-edge);
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 #ffe9c638;
+  transition: background-color .12s;
+}
+:where(.ed-ui button:not(.header-control, .icon)):hover, .ed-show-browser:hover { color: var(--ed-strong); background: var(--ed-raise-hover); }
+:where(.ed-ui button:not(.header-control, .icon)):active, .ed-show-browser:active { background: #ffe9c60a; box-shadow: inset 0 2px 5px #0006; }
+:where(.ed-ui button:not(.header-control, .icon)):disabled { opacity: .4; cursor: default; background: none; }
+
+/* The lit one: what the GM most likely wants next. At most one to a pane. */
+.ed-ui button.ed-main { color: var(--ed-on-amber); background: var(--ed-lit); border-color: transparent; box-shadow: var(--ed-lit-shadow); }
+.ed-ui button.ed-main:hover:not(:disabled) { color: var(--ed-on-amber); background: linear-gradient(#ffd596, #f5a84d 55%, #e8963a); }
+.ed-ui button.ed-main:active:not(:disabled) { background: linear-gradient(#e08a26, #ee9b3a); box-shadow: inset 0 2px 5px #0006; }
+.ed-ui button.ed-quiet { background: none; border-color: transparent; box-shadow: none; }
+.ed-ui button.ed-quiet:hover:not(:disabled) { background: #ffe9c61f; }
+.ed-ui button.ed-risky { color: var(--ed-bad); }
+.ed-ui button.ed-risky:hover:not(:disabled) { color: #ffd0c4; background: #e8846f33; }
+/* A picture only. Small ones sit inside a row. */
+.ed-ui button.ed-square { flex: none; width: 34px; padding: 0; }
+.ed-ui button.ed-small { min-height: 28px; font-size: 13px; }
+.ed-ui button.ed-square.ed-small { width: 28px; }
+
+:where(.ed-ui) :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 10px;
+  font: 400 14px/1.3 var(--ed-body);
+  color: var(--ed-strong);
+  background-color: var(--ed-sink);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 3px #0007, 0 1px 0 #ffe9c61a;
+}
+:where(.ed-ui) textarea { min-height: 60px; resize: vertical; }
+:where(.ed-ui) :is(option, optgroup) { color: var(--ed-text); background: var(--ed-solid); }
+.ed-ui :is(input, textarea)::placeholder { color: var(--ed-soft); opacity: .8; }
+.ed-ui :is(input[type=checkbox], input[type=radio]) {
+  flex: none;
+  appearance: auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ed-amber);
+  &::before, &::after { content: none; }
+}
+
+:where(.ed-ui) :is(button, input, select, textarea):focus { outline: none; }
+:is(.encounter-deck, .encounter-deck-tab) :is(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid var(--ed-amber); outline-offset: 2px; }
+
+/* A field under its label, with help below. */
+.ed-field {
+  display: grid;
+  gap: 4px;
+  color: var(--ed-soft);
+  font: 400 13px/1.4 var(--ed-body);
+  > small { font-size: 13px; }
+}
+.ed-check { display: flex; align-items: center; gap: 8px; min-height: 28px; cursor: pointer; }
+
+.ed-tag {
+  flex: none;
+  padding: 1px 7px;
+  font: 700 12px/1.5 var(--ed-body);
+  color: var(--ed-strong);
+  background: #ffe9c62e;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.ed-tag.ed-ready { color: #08220f; background: #7cc79a; }
+.ed-tag.ed-wrong { color: #2b0d06; background: var(--ed-bad); }
+.ed-tag.ed-plain { font-weight: 400; color: var(--ed-soft); background: #ffe9c617; }
+.ed-wrong-icon { color: var(--ed-bad); }
+.ed-ally-icon { color: var(--ed-ally-text); }
+.ed-row-meta .ed-ally-icon { margin-left: 2px; }
+
+/* Difficulty. The word says it, the colour repeats it. */
+.ed-band { font-weight: 700; }
+.ed-band-low { --own: var(--ed-low); }
+.ed-band-moderate { --own: var(--ed-moderate); }
+.ed-band-high { --own: var(--ed-high); }
+.ed-band-over { --own: var(--ed-over); }
+.ed-band-empty, .ed-band-noParty { --own: var(--ed-soft); font-weight: 400; }
+.ed-band, .ed-budget-step dt { color: var(--own); }
+
+.ed-note { margin: 0; list-style: none; color: var(--ed-soft); font-size: 13px; }
+.ed-start { display: grid; justify-items: start; gap: 10px; padding: 12px; border-radius: 10px; background: var(--ed-raise); }
+.ed-start p { margin: 0; }

@@ -1,0 +1,127 @@
+/* The Encounters browser in the Combat tab: Campaign, party, filter, folders. It has to fit a 300px tab with a scrollbar. */
+
+.encounter-deck-tab [data-application-part="edBrowser"] { display: none; }
+/* Hide the tracker parts and anything other modules add to them while the browser shows. */
+.encounter-deck-tab.ed-browser-mode > :not([data-application-part="edBrowser"]):not(.window-header):not(.window-content):not(.window-resize-handle):not(#encounter-deck-builder),
+.encounter-deck-tab.ed-browser-mode > .window-content > :not([data-application-part="edBrowser"]) { display: none !important; }
+/* The floating pop-out keeps its title bar; its parts sit one level down, in .window-content. */
+.encounter-deck-tab.ed-browser-mode > [data-application-part="edBrowser"],
+.encounter-deck-tab.ed-browser-mode > .window-content > [data-application-part="edBrowser"] {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Encounters (in the tracker) and Back to the combat tracker (in the browser) sit in the same spot, so one click toggles between them. */
+.ed-show-browser { flex: none; width: calc(100% - 16px); margin: 8px 8px 4px; }
+.ed-browser .ed-back-to-tracker { flex: none; width: calc(100% - 16px); margin: 8px 8px 0; }
+
+.ed-browser { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ed-head { flex: none; display: grid; gap: 8px; padding: 8px 8px 10px; border-bottom: 1px solid var(--ed-line); }
+.ed-campaign-row { display: flex; gap: 6px; align-items: center; }
+.ed-browser .ed-campaign-select { flex: 1; font-weight: 700; }
+
+.ed-party { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed-browser .ed-pc {
+  position: relative;
+  width: 40px;
+  min-height: 0;
+  height: 40px;
+  padding: 0;
+  background: #0006;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #7cc79a;
+}
+.ed-pc img { width: 100%; height: 100%; object-fit: cover; object-position: top center; border: 0; border-radius: 50%; }
+.ed-browser .ed-pc.absent { box-shadow: 0 0 0 1px var(--ed-edge); }
+.ed-pc.absent img { filter: grayscale(1); opacity: .4; }
+.ed-pc-level {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 18px;
+  padding: 0 4px;
+  font: 700 12px/18px var(--ed-body);
+  text-align: center;
+  color: var(--ed-strong);
+  background: var(--ed-solid);
+  border-radius: 9px;
+}
+
+/* What the Present party can take: three steps, in the colours the encounters below use. */
+.ed-budget { display: grid; gap: 4px; }
+.ed-budget dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; background: #00000047; border-radius: 8px; }
+.ed-budget-step { padding: 4px 8px; }
+.ed-budget-step + .ed-budget-step { border-left: 1px solid var(--ed-line); }
+.ed-budget-step dt { margin: 0; font: 700 13px/1.3 var(--ed-body); }
+.ed-budget-step dd { margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.ed-filter-row { display: grid; gap: 4px; }
+.ed-filter-row .ed-check { font-size: 13px; color: var(--ed-soft); }
+
+.ed-tree { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 8px; }
+.ed-folder-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 2px 4px 2px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  > i { flex: none; width: 16px; text-align: center; font-size: 13px; color: var(--ed-soft); }
+}
+.ed-folder-head:hover { background: var(--ed-raise); }
+.ed-folder-head.ed-drop { background: var(--ed-picked); outline: 2px dashed var(--ed-amber); outline-offset: -2px; }
+.ed-folder-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.ed-root > .ed-folder-head { padding-left: 2px; }
+.ed-root > .ed-folder-head > .ed-folder-name { font: 700 20px/1.1 var(--ed-name); color: var(--ed-strong); }
+.ed-root > .ed-folder-head > i { color: var(--ed-gold); }
+.ed-root > .ed-folder-head > .ed-folder-caret { width: 12px; font-size: 11px; color: var(--ed-soft); }
+.ed-folder-controls { flex: none; display: flex; gap: 2px; }
+/* A Campaign's Completed folder: quieter than the folders still in play. */
+.ed-completed-folder > .ed-folder-head > .ed-folder-name { font-weight: 400; color: var(--ed-soft); }
+
+.ed-folder-body { list-style: none; margin: 4px 0 0; padding: 0 0 0 8px; display: flex; flex-direction: column; gap: 6px; }
+.ed-root > .ed-folder-body { padding-left: 0; }
+.ed-subfolder { margin: 0; list-style: none; }
+.ed-folder-body > .ed-note { padding: 2px 8px 4px; }
+
+.ed-row {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--ed-text);
+  background: var(--ed-raise);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 #ffe9c61f;
+  cursor: pointer;
+}
+.ed-row:hover { background: var(--ed-raise-hover); }
+.ed-row.active { background: var(--ed-picked); box-shadow: var(--ed-picked-ring); }
+.ed-row-top { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.ed-row-name {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: 700 14px/1.25 var(--ed-body);
+  color: var(--ed-strong);
+}
+.ed-row-icon { flex: none; font-size: 13px; color: var(--ed-soft); }
+.ed-row-icon.ed-wrong-icon { color: var(--ed-bad); }
+.ed-row-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.35; color: var(--ed-soft); }
+.ed-row-meta .ed-band { flex: none; }
+.ed-row.status-completed .ed-row-name { font-weight: 400; color: var(--ed-soft); }
+.ed-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Import shows on hover (and on keyboard focus), so rows stay calm while browsing. */
+.ed-row .ed-import { opacity: 0; color: var(--ed-gold); transition: opacity .12s, background-color .12s; }
+.ed-row:hover .ed-import, .ed-row .ed-import:focus-visible { opacity: 1; }
+@media (hover: none) { .ed-row .ed-import { opacity: 1; } }
+.ed-setting-up { padding: 12px; }

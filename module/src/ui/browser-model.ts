@@ -23,7 +23,7 @@ export function partyContext(campaign: any, allies: { cr: number | null; count: 
     allyCount: levels.length ? allies.reduce((n, a) => n + Math.max(0, a.count), 0) : 0,
     members: party.map(({ actor, present, level }) => ({ id: actor.id, name: actor.name, img: actor.img, level, present })),
     presentCount: party.filter(m => m.present).length,
-    budgetText: budget.high ? `Low ${fmt(budget.low)} · Moderate ${fmt(budget.moderate)} · High ${fmt(budget.high)} XP` : "",
+    budgetSteps: budget.high ? (["low", "moderate", "high"] as const).map(band => ({ band, label: BAND_LABELS[band], xp: fmt(budget[band]) })) : [],
   };
 }
 

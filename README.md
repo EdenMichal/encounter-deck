@@ -42,8 +42,12 @@ From a real campaign, so you can see what it looks like at the table.
 ### At the table
 
 - **The Carousel.** The fight in initiative order across the top of the screen, for everyone (or only the GM, if you prefer). Players see the heroes' initiative and HP. For monsters, they only see when one is Bloodied.
-- **The Party Bar.** A small bar for the GM with tonight's PCs from the campaign's party, whatever scene is up. It shows each PC's AC, passive Perception, Investigation and Insight, HP, spell save DC and Inspiration. Its Request Roll button posts dnd5e's roll request card, so each player rolls from their own button, and you can roll for anyone who's away.
+- **The Party Bar.** A small bar for the GM with tonight's PCs from the campaign's party, whatever scene is up. It shows each PC's AC, passive Perception, Investigation and Insight, HP, spell save DC and Inspiration. Its d20 button posts dnd5e's roll request card, so each player rolls from their own button, and you can roll for anyone who's away.
 - **The table display stays on the map.** If you use Monk's Common Display, it won't pan off the map to follow monsters in the margin.
+
+### The look
+
+- **Frosted glass.** Windows and bars let the scene show through, blurred, and get darker over a bright map so you can read them. To swap the glass for solid black on one computer, turn off **Frosted glass** in the module settings.
 
 ### When the fight ends
 
