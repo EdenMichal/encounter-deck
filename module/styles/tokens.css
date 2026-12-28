@@ -66,10 +66,12 @@
   color: var(--ed-text);
   background: var(--ed-glass) !important;
   border: 0;
-  box-shadow: var(--ed-rim), 0 18px 46px #000a;
+  box-shadow: var(--ed-rim), var(--ed-drop, 0 18px 46px #000a);
   -webkit-backdrop-filter: var(--ed-frost);
   backdrop-filter: var(--ed-frost);
 }
+/* Small pieces get a small shadow. A window's would smudge the map around them. */
+:is(.ed-car-nav, .ed-car-round) { --ed-drop: 0 3px 10px #0008; }
 /* The Builder hangs inside the pop-out tracker, and glass inside glass can't see the scene. So the pop-out's own glass
    is a layer behind it instead of the window itself. */
 #combat-popout.encounter-deck-tab { color: var(--ed-text); background: none !important; border: 0; box-shadow: none; }
@@ -103,5 +105,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.encounter-deck, .encounter-deck-tab), :is(.encounter-deck, .encounter-deck-tab) * { transition: none !important; }
+  :is(.encounter-deck, .encounter-deck-tab), :is(.encounter-deck, .encounter-deck-tab) *, :is(.encounter-deck, .encounter-deck-tab) *::before, :is(.encounter-deck, .encounter-deck-tab) *::after { transition: none !important; }
 }

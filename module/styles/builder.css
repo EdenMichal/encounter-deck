@@ -111,9 +111,8 @@
 .ed-result:hover { background: var(--ed-raise); }
 .ed-result img, .ed-entry img { flex: none; width: 40px; height: 40px; object-fit: cover; object-position: top center; background: #0006; border: 0; border-radius: 6px; }
 .ed-result-text, .ed-entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.35; color: var(--ed-soft); }
-.ed-result-text > *, .ed-entry-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ed-result-more { display: flex; justify-content: space-between; gap: 8px; }
-.ed-result-more > :first-child { overflow: hidden; text-overflow: ellipsis; }
+/* The Source drops to its own line when the two don't fit. */
+.ed-result-more { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; }
 .ed-result-pack { flex: none; }
 .ed-result-name, .ed-entry-name { font: 700 14px/1.3 var(--ed-body); color: var(--ed-strong); cursor: pointer; }
 .ed-result-name:hover, a.ed-entry-name:hover { color: var(--ed-gold); text-shadow: none; }

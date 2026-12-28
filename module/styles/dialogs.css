@@ -14,14 +14,14 @@
 .ed-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
 
 /* Request a roll */
-.ed-pb-picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.ed-pb-picks { display: flex; flex-flow: row wrap; align-items: flex-start; gap: 8px; margin: 0; padding: 0; border: 0; }
 .ed-pb-picks legend { padding: 0 0 4px; font: 400 13px/1.4 var(--ed-body); color: var(--ed-soft); }
-.ed-pb-pick { position: relative; width: 72px; display: grid; justify-items: center; gap: 4px; font-size: 13px; line-height: 1.2; cursor: pointer; }
-.ed-pb-pick input { position: absolute; top: 4px; left: 4px; }
+.ed-pb-pick { position: relative; width: 84px; display: grid; justify-items: center; gap: 4px; font-size: 13px; line-height: 1.2; cursor: pointer; }
+.ed-pb-pick input { position: absolute; top: 4px; left: 10px; }
 .ed-pb-pick img { width: 72px; height: 72px; object-fit: cover; object-position: top center; border: 0; border-radius: 10px; filter: grayscale(1); opacity: .5; }
 .ed-pb-pick:has(input:checked) img { filter: none; opacity: 1; box-shadow: 0 0 0 2px var(--ed-amber); }
 .ed-pb-pick:has(input:focus-visible) img { outline: 2px solid var(--ed-amber); outline-offset: 4px; }
-.ed-pb-pick span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-pb-pick span { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
 .ed-roll-row { display: grid; grid-template-columns: 1fr 88px; gap: 10px; }
 
 /* Sources: only compendiums with monsters, grouped by where they come from. */
@@ -52,7 +52,8 @@
   .entry-list .entry:last-child { border-bottom: 0; }
   .loot-entry-image { border: 0; border-radius: 6px; }
   .loot-item-image { width: 28px; height: 28px; flex-basis: 28px; border-radius: 5px; }
-  .loot-item-name { line-height: 34px; color: var(--ed-strong); }
+  .loot-item-name { align-self: center; padding-block: 4px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; color: var(--ed-strong); }
+  .loot-item-name small { font-size: 13px; color: var(--ed-soft); }
   .loot-item-quantity { flex: 0 0 56px; width: 56px; text-align: center; }
   .entry-quantity { font: 700 12px/1.5 var(--ed-body); color: var(--ed-strong); background: #171214e6; border: 0; border-radius: 5px; opacity: 1; }
   button.icon { color: var(--ed-soft); }
@@ -62,7 +63,7 @@
 }
 .ed-loot-pick { display: grid; gap: 6px; min-width: 360px; }
 .ed-loot-pick > p { margin: 0; }
-.ed-loot-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 160px; align-items: center; gap: 10px; padding: 5px; background: var(--ed-raise); border-radius: 8px; }
+.ed-loot-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 200px; align-items: center; gap: 10px; padding: 5px; background: var(--ed-raise); border-radius: 8px; }
 .ed-loot-row img { width: 34px; height: 34px; border: none; border-radius: 6px; object-fit: contain; }
 .ed-loot-coins { padding-top: 6px; }
 

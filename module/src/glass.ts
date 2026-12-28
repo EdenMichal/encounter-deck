@@ -32,21 +32,16 @@ async function measure(src: string, ground: string): Promise<number> {
   return brightnessOf(pen.getImageData(0, 0, 24, 24).data);
 }
 
-const setDim = (brightness: number) => document.documentElement.style.setProperty("--ed-dim", String(dimFor(brightness)));
-
 async function followScene(): Promise<void> {
   const scene = canvas.scene;
   const thumb = scene?.thumb;
-  // Until the picture is read, the last scene's glass could be too clear for this one.
-  setDim(UNKNOWN);
-  if (!thumb) return;
   // Pictures kept outside Foundry (S3, or inside the scene itself) already have a full address.
-  const src = /^(https?|data|blob):/.test(thumb) ? thumb : foundry.utils.getRoute(thumb);
+  const src = thumb && (/^(https?|data|blob):/.test(thumb) ? thumb : foundry.utils.getRoute(thumb));
   // Foundry makes the picture from the scene's initial level.
-  const ground = String(scene.initialLevel?.background?.color ?? "#999999");
-  const brightness = await measure(src, ground).catch(() => UNKNOWN);
+  const ground = String(scene?.initialLevel?.background?.color ?? "#999999");
+  const brightness = src ? await measure(src, ground).catch(() => UNKNOWN) : UNKNOWN;
   // A slow picture mustn't set the glass for a scene the client has already left.
-  if (canvas.scene === scene) setDim(brightness);
+  if (canvas.scene === scene) document.documentElement.style.setProperty("--ed-dim", String(dimFor(brightness)));
 }
 
 const show = (on: boolean) => document.documentElement.classList.toggle("ed-solid", !on);
