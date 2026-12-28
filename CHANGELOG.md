@@ -2,7 +2,7 @@
 
 What each version of Encounter Deck added, newest first.
 
-## Unreleased
+## v1.5.0
 
 - **Smaller Party Bar:** the bar is about a fifth smaller, so a laptop keeps more of the map. To get the old size back, click its gear button and set **Size** to **Large**. Each computer has its own setting, which is in the module settings too.
 
