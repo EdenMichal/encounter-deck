@@ -18,9 +18,10 @@
       <div class="ed-row-top">
         <span class="ed-row-name">{{name}}</span>
         {{#if linked}}<i class="fa-solid fa-link ed-row-icon" data-tooltip="Linked to a journal page or scene" inert></i>{{/if}}
+        {{#if scene}}<i class="fa-solid fa-map ed-row-icon {{#unless scene.name}}ed-wrong-icon{{/unless}}" data-tooltip="{{#if scene.name}}Scene: {{scene.name}}{{else}}Its scene was deleted{{/if}}"></i>{{/if}}
         {{#if inLair}}<i class="fa-solid fa-dungeon ed-row-icon" data-tooltip="In its lair"></i>{{/if}}
         {{#if missing}}<i class="fa-solid fa-triangle-exclamation ed-row-icon ed-wrong-icon" data-tooltip="Has missing monsters"></i>{{/if}}
-        <button type="button" class="ed-square ed-small ed-quiet ed-import" data-action="edImport" data-tooltip="Import into the scene you're viewing{{#if isLibrary}} (copies it into the Active Campaign first){{/if}}" aria-label="Import"><i class="fa-solid fa-play" inert></i></button>
+        <button type="button" class="ed-square ed-small ed-quiet ed-import" data-action="edImport" data-tooltip="{{#if scene.name}}Activate {{scene.name}} and import there{{else if scene}}Its scene was deleted: pick another in the Builder{{else}}Import into the scene you're viewing{{/if}}{{#if isLibrary}} (copies it into the Active Campaign first){{/if}}" aria-label="Import"><i class="fa-solid fa-play" inert></i></button>
         {{#if isLibrary}}
         <button type="button" class="ed-square ed-small ed-quiet ed-use" data-action="edUseMaster" data-tooltip="Use in the Active Campaign (makes a copy)" aria-label="Use in the Active Campaign"><i class="fa-solid fa-copy" inert></i></button>
         {{else}}

@@ -11,7 +11,7 @@
   </p>
   <div class="ed-action-row">
     <select name="status" aria-label="Status">{{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-    <button type="button" class="ed-main" data-action="edImport" data-tooltip="Put these creatures on the scene you're viewing"><i class="fa-solid fa-play" inert></i> Import</button>
+    <button type="button" class="ed-main" data-action="edImport" data-tooltip="{{#if scene.name}}Activate {{scene.name}} and put these creatures there{{else if scene}}Its scene was deleted: pick another below{{else}}Put these creatures on the scene you're viewing{{/if}}"><i class="fa-solid fa-play" inert></i> Import</button>
   </div>
   {{else}}
   <p class="ed-note">Pick an Encounter in the Combat tab, or press + on a folder to start one.</p>

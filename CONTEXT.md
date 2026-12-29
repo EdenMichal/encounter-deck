@@ -37,7 +37,7 @@ _Avoid_: Token bar, party HUD, party panel
 ## Encounters
 
 **Encounter**:
-A prepared set of creatures with notes, optionally linked to a journal page or scene. It stays off every scene until the GM starts it.
+A prepared set of creatures with notes, optionally linked to a journal page or scene. It stays off every scene until the GM starts it. It can have a scene of its own, set in the Builder, which is separate from the link: the link only opens, while Import activates the scene for the whole table.
 _Avoid_: Fight, combat (in Foundry, "combat" means the combat tracker)
 
 **Creature Entry**:
@@ -49,7 +49,7 @@ An NPC fighting on the party's side, kept in the Builder's Allies section below 
 _Avoid_: Friendly, helper, companion (a companion a player owns is a Hero)
 
 **Import**:
-Bringing an Encounter's creatures into the world for a fight: their actors go into a hidden folder, their tokens go into the scene's margin, and they (plus the present PCs) join the combat tracker. It can be repeated during a fight for reinforcements, and it is undone at Finish. A single monster dropped on the tracker mid-fight is imported the same way and added to the fight's Encounter.
+Bringing an Encounter's creatures into the world for a fight: their actors go into a hidden folder, their tokens go into the margin of the Encounter's own scene (activated first) or, without one, of the scene being viewed, and they (plus the present PCs) join the combat tracker. It can be repeated during a fight for reinforcements (an Encounter dropped on the tracker always joins the fight shown there, whatever its own scene), and it is undone at Finish. A single monster dropped on the tracker mid-fight is imported the same way and added to the fight's Encounter.
 _Avoid_: Deploy, spawn, stage
 
 **Margin**:

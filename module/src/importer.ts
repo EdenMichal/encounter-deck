@@ -1,12 +1,14 @@
 /**
  * Import (ADR 0002): bring an Encounter's creatures into the world for a fight. Compendium monsters are copied
- * into a hidden Actors folder, their tokens go into the Margin of the scene being viewed, and they plus the present
- * PCs join the combat tracker. Allies come the same way on Friendly tokens, and earn no XP. It can be repeated
- * mid-fight for reinforcements; Finish undoes it.
+ * into a hidden Actors folder, their tokens go into the Margin of the Encounter's own scene (activated for the whole
+ * table) or, without one, of the scene being viewed, and they plus the present PCs join the combat tracker. Allies
+ * come the same way on Friendly tokens, and earn no XP. It can be repeated mid-fight for reinforcements; Finish
+ * undoes it.
  */
 import { MODULE_ID } from "./constants";
 import { activeCampaign, partyOf, togglePresent } from "./campaigns";
 import { addEntry, readAllies, readEntries, toSource, totalXp } from "./entries";
+import { importSceneFor, showScene } from "./encounter-scene";
 import { hasMargin, mainEncounterOf, marginSlots, rollNow, tokenNames, type FightRecord, type Footprint } from "./fight";
 import { lairDelta } from "./legendary";
 import { createQueue, sharedInFlight } from "./serial";
@@ -124,17 +126,21 @@ async function placeTokens(scene: any, combat: any, list: Placement[], slots: { 
  */
 const oneAtATime = createQueue();
 
-/** Import an Encounter into the scene you're viewing. A Master Copy is copied into the Active Campaign first. */
-export const importEncounter = (id: string): Promise<boolean> => oneAtATime(() => importNow(id));
+/**
+ * Import an Encounter into its own scene, which becomes the active one, or into the scene you're viewing when it has
+ * none (or with `here`). A Master Copy is copied into the Active Campaign first.
+ */
+export const importEncounter = (id: string, { here = false } = {}): Promise<boolean> => oneAtATime(() => importNow(id, here));
 
-async function importNow(id: string): Promise<boolean> {
+async function importNow(id: string, here: boolean): Promise<boolean> {
   if (!game.user.isGM) return false;
-  const scene = canvas.scene;
+  let encounter = await getEncounter(id);
+  if (!encounter) return warn("That Encounter is gone.");
+  const { scene, assigned, gone } = importSceneFor<any>(here ? null : encounterFlags(encounter).scene, sid => game.scenes.get(sid), canvas.scene);
+  if (gone) return warn(`The scene set for "${encounter.name}" was deleted. Pick another in the Builder.`);
   if (!scene) return warn("View a scene first: Import puts the tokens in its Margin.");
   if (!hasMargin(areaOf(scene))) return warn(noMargin(scene));
 
-  let encounter = await getEncounter(id);
-  if (!encounter) return warn("That Encounter is gone.");
   const fromLibrary = isInLibrary(encounter.folder?.id ?? encounter._source.folder);
   const campaign = fromLibrary ? activeCampaign() : rootOf(encounter.folder?.id ?? encounter._source.folder);
   if (fromLibrary && !campaign) return warn("Create a Campaign first: a Master Copy is copied into the Active Campaign before it's imported.");
@@ -164,6 +170,9 @@ async function importNow(id: string): Promise<boolean> {
     encounter = await copyEncounter(id, campaign.id, { fromMaster: true });
     if (!encounter) return false;
   }
+
+  // Everything checks out, so the table only moves to the Encounter's scene when the fight really goes there.
+  if (assigned) await showScene(scene);
 
   const combat = await combatFor(scene);
   const state = combatFlags(combat);

@@ -27,13 +27,13 @@ From a made-up test campaign.
 - **Campaigns.** Several campaigns in one world, each with its own folders of encounters and its own party (an Actors folder). Mark who's at the table tonight, and pick XP or Milestone per campaign.
 - **The Builder.** A drawer beside the Combat tab. Search your monster compendiums, filter by CR, type, size, habitat and source book, and add monsters with a click or a drag. A live 2024 difficulty meter shows how hard it is for tonight's party.
 - **Allies.** Add the NPCs fighting beside the party in the Builder's Allies section. Each ally counts as one more party member at a level equal to its CR, which raises the difficulty budget. Import brings them in on Friendly tokens, and they earn no XP.
-- **Encounters.** Each one has its monsters, allies, notes, tactics, tags, a link to a journal page or scene, a status (Draft, Ready, Completed), and an "in its lair" switch for legendary monsters.
+- **Encounters.** Each one has its monsters, allies, notes, tactics, tags, a link to a journal page or scene, the scene it plays on, a status (Draft, Ready, Completed), and an "in its lair" switch for legendary monsters.
 - **Shared Library.** Reusable encounters for every campaign. Using one makes a copy in the campaign, so the original stays untouched.
 - **Sources.** Pick which compendiums the Builder searches. Every monster shows where it comes from, such as "SRD 5.2 · 2024" or "Monster Manual 2024".
 
 ### Running the fight
 
-- **Import.** Press ▶ on an encounter. Its monsters get numbered tokens in the margin right beside the map, and they join the combat with the PCs who are present. Import another encounter mid-fight for reinforcements.
+- **Import.** Press ▶ on an encounter. Its monsters get numbered tokens in the margin right beside the map, and they join the combat with the PCs who are present. If you gave the encounter a scene, ▶ activates it first, so the whole table moves there. Otherwise the fight lands on the scene you're viewing. Import another encounter mid-fight for reinforcements.
 - **Add on the fly.** Drop a monster, a PC or a whole encounter onto the tracker during a fight. New monsters roll initiative straight away and slot into the turn order.
 - **The tracker.** AC and HP on every row. Type `-7` for damage or `+5` for healing. A row at the top shows the fight's encounter and the XP it's worth.
 - **Stat Blocks.** A monster's sheet opens in one fixed spot beside the sidebar. When the turn passes to a monster, its sheet comes up.

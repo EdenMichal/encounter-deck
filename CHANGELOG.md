@@ -2,6 +2,12 @@
 
 What each version of Encounter Deck added, newest first.
 
+## Unreleased
+
+- **A scene for each encounter:** pick one in the Builder's new **Scene** field, or drag it in from the Scenes tab. Pressing ▶ then activates that scene, so your players and the table display move to it, and puts the fight there. An encounter without a scene imports into the one you're viewing, as before.
+  - ▶ always goes to the encounter's own scene, even with a fight running somewhere else. To bring it in as reinforcements where you are, drop it on the tracker.
+  - A map icon marks the encounters that have a scene. If that scene was deleted or has no room in its Margin, ▶ warns you and leaves the table where it is.
+
 ## v1.5.0
 
 - **Smaller Party Bar:** the bar is about a fifth smaller, so a laptop keeps more of the map. To get the old size back, click its gear button and set **Size** to **Large**. Each computer has its own setting, which is in the module settings too.

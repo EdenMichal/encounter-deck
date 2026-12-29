@@ -4,6 +4,16 @@
   <label class="ed-check" data-tooltip="Import puts every monster that has a lair inside it: one more legendary action and legendary resistance (2024 rules)">
     <input type="checkbox" name="inLair" {{#if inLair}}checked{{/if}}> <i class="fa-solid fa-dungeon" inert></i> In its lair
   </label>
+  <label class="ed-field ed-dropzone ed-scene-zone" data-zone="scene" data-tooltip="Import activates this scene for the whole table and starts the fight there. You can drag a scene here too.">Scene
+    <select name="scene">
+      <option value="">The scene I'm viewing</option>
+      {{#if sceneGone}}<option value="{{scene.id}}" selected>Deleted scene</option>{{/if}}
+      {{#each sceneGroups}}
+      {{#if label}}<optgroup label="{{label}}">{{#each scenes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</optgroup>
+      {{else}}{{#each scenes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}{{/if}}
+      {{/each}}
+    </select>
+  </label>
   <div class="ed-field">Link
     <div class="ed-dropzone ed-link-zone" data-zone="link">
       {{#if link}}

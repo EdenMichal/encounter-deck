@@ -117,9 +117,9 @@ export async function removeEncounter(id: string): Promise<void> {
   await deleteEncounter(id);
 }
 
-/** Import, then show the tracker and fold the Builder away so the fight has room. */
-export async function runImport(id: string): Promise<void> {
-  if (!(await importEncounter(id))) return;
+/** Import, then show the tracker and fold the Builder away so the fight has room. `here` ignores the Encounter's own scene. */
+export async function runImport(id: string, { here = false } = {}): Promise<void> {
+  if (!(await importEncounter(id, { here }))) return;
   for (const tab of [ui.combat, ui.combat?.popout]) {
     if (!tab?.ui) continue;
     tab.ui.forceBrowser = false;
@@ -368,7 +368,7 @@ export function createCombatTab(Base: any) {
       const library = (li: HTMLElement) => li.dataset.library === "true";
       return [
         { label: "Open in Builder", icon: "fa-solid fa-hammer", onClick: (_e: Event, li: HTMLElement) => openBuilder(id(li)) },
-        { label: "Import into this scene", icon: "fa-solid fa-play", onClick: (_e: Event, li: HTMLElement) => runImport(id(li)) },
+        { label: "Import", icon: "fa-solid fa-play", onClick: (_e: Event, li: HTMLElement) => runImport(id(li)) },
         { label: `Use in Active Campaign`, icon: "fa-solid fa-copy", visible: (li: HTMLElement) => library(li) && !!activeCampaign(),
           onClick: (_e: Event, li: HTMLElement) => useMaster(id(li)) },
         { label: "Duplicate", icon: "fa-solid fa-clone", onClick: (_e: Event, li: HTMLElement) => duplicate(id(li)) },
@@ -430,7 +430,8 @@ export function createCombatTab(Base: any) {
         e.dataTransfer.effectAllowed = "copyMove";
       });
       // During a fight, the tracker takes a monster (from the Builder's results, the Actors tab or a compendium),
-      // which joins the fight and its Encounter, or an Encounter from the browser, imported as reinforcements.
+      // which joins the fight and its Encounter, or an Encounter from the browser, imported as reinforcements into this
+      // fight even if it has a scene of its own.
       const overTracker = (e: DragEvent) =>
         !this.browserMode && !!this.viewed && !!(e.target as HTMLElement).closest?.("[data-application-part='tracker']");
       el.addEventListener("dragover", (e: DragEvent) => {
@@ -455,7 +456,7 @@ export function createCombatTab(Base: any) {
           this.trackerPart(el)?.classList.remove("ed-drop");
           let data: any;
           try { data = JSON.parse(e.dataTransfer?.getData("text/plain") ?? ""); } catch { return; }
-          if (data?.type === ENCOUNTER_DRAG_TYPE && data.id) { e.preventDefault(); e.stopPropagation(); return void runImport(data.id); }
+          if (data?.type === ENCOUNTER_DRAG_TYPE && data.id) { e.preventDefault(); e.stopPropagation(); return void runImport(data.id, { here: true }); }
           if (data?.type === "Actor" && data.uuid) {
             e.preventDefault();
             e.stopPropagation();
