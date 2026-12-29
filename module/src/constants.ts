@@ -42,6 +42,8 @@ export interface EncounterFlags {
   tactics: string;
   /** UUID of a linked JournalEntryPage, JournalEntry or Scene. */
   link: string | null;
+  /** ID of the scene Import activates and puts this Encounter on. None: the scene the GM is viewing. */
+  scene?: string | null;
   entries: EntryCache[];
   /** NPCs fighting on the party's side: they raise the difficulty budget and join the fight as Friendly tokens. */
   allies?: AllyCache[];

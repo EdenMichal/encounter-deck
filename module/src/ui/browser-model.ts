@@ -36,6 +36,9 @@ export function browserContext(ui: BrowserUi) {
   const words = ui.query.toLowerCase().split(/\s+/).filter(Boolean);
   let hiddenCompleted = 0;
 
+  /** What Import does with an Encounter's scene, for its row's icon and its button. */
+  const sceneOf = (id: string | null | undefined) => (id ? { name: game.scenes.get(id)?.name ?? null } : null);
+
   const row = (e: any, isLibrary: boolean) => {
     const flags: EncounterFlags = e.flags?.[MODULE_ID] ?? {};
     const status: Status = flags.status ?? "draft";
@@ -48,7 +51,7 @@ export function browserContext(ui: BrowserUi) {
     return {
       id: e._id, name: e.name, status, statusLabel: STATUS_LABELS[status], isLibrary,
       tags: flags.tags ?? [], count: totalCount(entries), xp: fmt(xp), band, bandLabel: BAND_LABELS[band],
-      allyCount, missing: [...entries, ...allies].some(en => en.missing), linked: !!flags.link, inLair: !!flags.inLair, active: ui.openEncounter === e._id,
+      allyCount, missing: [...entries, ...allies].some(en => en.missing), linked: !!flags.link, scene: sceneOf(flags.scene), inLair: !!flags.inLair, active: ui.openEncounter === e._id,
       summary: [
         entries.map(en => `${en.name} ×${en.count}`).join(", "),
         allies.length ? `Allies: ${allies.map(en => `${en.name} ×${en.count}`).join(", ")}` : "",

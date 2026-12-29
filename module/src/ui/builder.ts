@@ -7,6 +7,7 @@ import { CHANGED_HOOK, ENCOUNTER_DRAG_MIME, ENCOUNTER_DRAG_TYPE, MODULE_ID, STAT
 import { activeCampaign, advancementOf } from "../campaigns";
 import { meter } from "../difficulty";
 import { addEntry, changeCount, mergeEntries, moveEntry, readAllies, readEntries, removeEntry, swapEntry, toAllySource, toSource, totalCount, totalXp, type CreatureEntry, type Side } from "../entries";
+import { sceneGroups } from "../encounter-scene";
 import { CR_STEPS, EMPTY_FILTER, filterMonsters, formatCr, type Monster, type MonsterFilter } from "../monsters";
 import { setSetting, setting } from "../settings";
 import { sourceOptions } from "../source-list";
@@ -62,6 +63,11 @@ export function startBuilder(): void {
   };
   Hooks.on("createSetting", onSources);
   Hooks.on("updateSetting", onSources);
+  // The Scene list and the rows' map icons show scene names, so they follow a scene that is made, renamed or deleted.
+  const onScenes = () => { instance?.refreshDetails(); ui.combat?.render({ parts: ["edBrowser"] }); };
+  Hooks.on("createScene", onScenes);
+  Hooks.on("deleteScene", onScenes);
+  Hooks.on("updateScene", (_scene: any, changed: any) => { if ("name" in changed || "folder" in changed) onScenes(); });
   // Fold the drawer away when a fight begins, so it doesn't cover a carousel tracker across the top. The GM can
   // reopen it. combatStart only fires on the client that pressed Begin Combat, so watch the round 0 → 1 update,
   // which every client sees; Combat#startCombat is the only change to round 1 made without a turn direction.
@@ -402,6 +408,7 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     const library = isInLibrary(folderId);
     const root = rootOf(folderId);
     const folder = folderById(folderId);
+    const scene = flags.scene ? { id: flags.scene, name: game.scenes.get(flags.scene)?.name ?? null } : null;
     const link = flags.link ? fromUuidSync(flags.link, { strict: false }) : null;
     return {
       open: true,
@@ -413,6 +420,9 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
       notes: flags.notes,
       tactics: flags.tactics,
       inLair: !!flags.inLair,
+      scene,
+      sceneGone: !!scene && !scene.name,
+      sceneGroups: sceneGroups(game.scenes.contents.map((s: any) => ({ id: s.id, name: s.name, folder: s.folder?.name ?? null })), flags.scene),
       link: flags.link ? { uuid: flags.link, name: link?.name ?? "Missing document", missing: !link, icon: link?.documentName === "Scene" ? "fa-map" : "fa-book-open" } : null,
       copiedFrom: flags.copiedFrom ? fromUuidSync(flags.copiedFrom, { strict: false })?.name ?? null : null,
     };
@@ -476,11 +486,21 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     const parts = ["entries", "handle"];
     // Text fields save on change; only re-render them when something else edited them, so focus isn't lost.
     if (nameChanged || prevFlags !== JSON.stringify({ ...this.flags, entries: undefined, allies: undefined })) {
-      for (const part of ["head", "details"]) {
-        if (!this.element.querySelector(`[data-application-part='${part}']`)?.contains(document.activeElement)) parts.push(part);
-      }
+      parts.push(...this.idleParts());
     }
     this.render({ parts });
+  }
+
+  /** The parts with text fields, minus any the GM is typing in. */
+  idleParts(): string[] {
+    return ["head", "details"].filter(part =>
+      !this.element.querySelector(`[data-application-part='${part}']`)?.contains(document.activeElement));
+  }
+
+  refreshDetails(): void {
+    if (!this.doc || !this.element) return;
+    const parts = this.idleParts();
+    if (parts.length) this.render({ parts });
   }
 
   bindInputs(el: HTMLElement): void {
@@ -503,6 +523,7 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
         case "tags": this.saveFlags({ tags: [...new Set(t.value.split(",").map(s => s.trim()).filter(Boolean))] }); return;
         case "notes": this.saveFlags({ notes: t.value }); return;
         case "tactics": this.saveFlags({ tactics: t.value }); return;
+        case "scene": this.saveFlags({ scene: t.value || null }, true); return;
         case "inLair": this.saveFlags({ inLair: t.checked }); return;
         default: return;
       }
@@ -551,6 +572,7 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
       zone.classList.remove("ed-drop");
       const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(e);
       if (zone.dataset.zone === "link") return this.dropLink(data);
+      if (zone.dataset.zone === "scene") return this.dropScene(data);
       if (data?.type !== "Actor" || !data.uuid) return;
       // Into the section it was dropped on; dropped on a row, it swaps that row's monster.
       const side = sideOf(zone);
@@ -593,6 +615,13 @@ class Builder extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.editSides(({ enemies, allies }) => ({ enemies: mergeEntries(enemies, incoming), allies: mergeEntries(allies, incomingAllies) }));
     const what = [count ? `${count} creature${count === 1 ? "" : "s"}` : "", allyCount ? `${allyCount} ${allyCount === 1 ? "ally" : "allies"}` : ""];
     ui.notifications.info(`Added ${what.filter(Boolean).join(" and ")} from "${dropped.name}".`);
+  }
+
+  async dropScene(data: any): Promise<void> {
+    const scene = data?.type === "Scene" ? fromUuidSync(data.uuid, { strict: false }) : null;
+    if (!scene) return void ui.notifications.warn("Drop a scene from the Scenes tab.");
+    if (scene.pack) return void ui.notifications.warn(`Import "${scene.name}" into the world first: a fight needs a scene that's in it.`);
+    await this.saveFlags({ scene: scene.id }, true);
   }
 
   async dropLink(data: any): Promise<void> {
