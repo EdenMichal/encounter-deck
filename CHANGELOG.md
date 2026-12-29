@@ -2,7 +2,7 @@
 
 What each version of Encounter Deck added, newest first.
 
-## Unreleased
+## v1.6.0
 
 - **A scene for each encounter:** pick one in the Builder's new **Scene** field, or drag it in from the Scenes tab. Pressing ▶ then activates that scene, so your players and the table display move to it, and puts the fight there. An encounter without a scene imports into the one you're viewing, as before.
   - ▶ always goes to the encounter's own scene, even with a fight running somewhere else. To bring it in as reinforcements where you are, drop it on the tracker.
